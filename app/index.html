@@ -2,192 +2,542 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>HolyClient AI</title>
 <style>
   :root {
+    --bg-color: #000000;
+    --glass-bg: rgba(20, 20, 25, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.12);
     --blue-bright: #7bb8ff;
-    --bg: #040814;
+    --blue-mid: #2b8fff;
+    --blue-deep: #1a6fe0;
+    --text-main: #ffffff;
+    --text-muted: rgba(255, 255, 255, 0.5);
+    --mic-active: #ff4b4b;
   }
+
   * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; -webkit-tap-highlight-color: transparent; }
+  
   body {
-    background: var(--bg); color: #eaf4ff; height: 100vh; height: 100dvh;
+    background-color: var(--bg-color); color: var(--text-main); 
+    height: 100vh; height: 100dvh;
     display: flex; flex-direction: column; overflow: hidden; user-select: none;
   }
 
-  /* Фон */
-  .bg {
-    position: fixed; inset: 0; z-index: -2;
-    background: radial-gradient(ellipse 80% 60% at 20% 10%, #0b2a63 0%, transparent 60%),
-                radial-gradient(ellipse 70% 55% at 85% 85%, #0a1e4d 0%, transparent 62%);
+  /* === ФОН === */
+  .bg-orb {
+    position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.3; z-index: -1;
+    animation: float 20s infinite alternate ease-in-out;
   }
-  .orb { position: fixed; border-radius: 50%; filter: blur(90px); opacity: .45; z-index: -1; animation: float 22s infinite; }
-  .orb1 { width: 400px; height: 400px; background: #1e5bff; top: -100px; left: -100px; }
-  .orb2 { width: 350px; height: 350px; background: #00c2ff; bottom: -100px; right: -100px; animation-delay: -5s; }
-  @keyframes float { 0%,100% { transform: translate(0,0) } 50% { transform: translate(30px,30px) } }
+  .orb-1 { width: 300px; height: 300px; background: #1e5bff; top: -50px; left: -50px; }
+  .orb-2 { width: 250px; height: 250px; background: #00c2ff; bottom: 10%; right: -50px; animation-delay: -5s; }
+  .orb-3 { width: 200px; height: 200px; background: #5b2bff; top: 40%; left: 30%; opacity: 0.15; animation-delay: -10s; }
+  @keyframes float { 
+    0% { transform: translate(0, 0) scale(1); } 
+    100% { transform: translate(40px, 40px) scale(1.1); } 
+  }
 
-  /* Шапка */
+  /* === ШАПКА === */
   header {
-    padding: 20px; padding-top: max(20px, env(safe-area-inset-top));
-    display: flex; align-items: center; justify-content: center;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    backdrop-filter: blur(20px); background: rgba(4,8,20,0.5); z-index: 10;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; padding-top: max(16px, env(safe-area-inset-top));
+    background: rgba(0, 0, 0, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--glass-border); z-index: 10;
   }
-  header h1 {
-    font-size: 18px; font-weight: 700; letter-spacing: -0.5px;
+  .header-title {
+    font-size: 18px; font-weight: 700; letter-spacing: -0.5px; text-align: center;
     background: linear-gradient(180deg, #fff, #8cc4ff);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  header span { font-size: 12px; color: rgba(170,205,255,0.5); margin-left: 8px; font-weight: 500;}
+  
+  .icon-btn {
+    background: rgba(255, 255, 255, 0.08); border: 1px solid var(--glass-border);
+    width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    color: white; cursor: pointer; transition: 0.2s; backdrop-filter: blur(10px);
+  }
+  .icon-btn:active { transform: scale(0.9); background: rgba(255, 255, 255, 0.15); }
+  .icon-btn svg { width: 22px; height: 22px; }
 
-  /* Чат */
+  .speak-toggle { color: var(--text-muted); }
+  .speak-toggle.active { color: var(--blue-bright); background: rgba(43, 143, 255, 0.2); border-color: rgba(43, 143, 255, 0.4); }
+
+  /* === ОБЛАСТЬ ЧАТА === */
   .chat-container {
     flex: 1; overflow-y: auto; padding: 20px;
     display: flex; flex-direction: column; gap: 16px;
     scroll-behavior: smooth;
   }
   .chat-container::-webkit-scrollbar { width: 4px; }
-  .chat-container::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+  .chat-container::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
 
   .msg {
-    max-width: 85%; padding: 14px 18px; border-radius: 20px;
-    font-size: 15px; line-height: 1.4; animation: msgIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    word-wrap: break-word;
+    max-width: 85%; padding: 14px 18px; border-radius: 22px;
+    font-size: 15px; line-height: 1.45; word-wrap: break-word;
+    animation: msgIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
   }
-  @keyframes msgIn { from { opacity: 0; transform: translateY(10px) scale(0.95); } }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(15px) scale(0.95); } }
 
   .msg.user {
     align-self: flex-end;
-    background: linear-gradient(180deg, rgba(105,175,255,0.95), rgba(42,112,238,0.9));
+    background: linear-gradient(135deg, rgba(43, 143, 255, 0.9), rgba(26, 111, 224, 0.9));
     border-bottom-right-radius: 4px;
-    box-shadow: 0 4px 15px rgba(40,120,255,0.3);
+    box-shadow: 0 4px 15px rgba(43, 143, 255, 0.3);
   }
   .msg.ai {
     align-self: flex-start;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.1);
-    backdrop-filter: blur(10px);
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
     border-bottom-left-radius: 4px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 15px rgba(0, 0, 0, 0.5);
   }
 
-  /* Инпут */
+  /* === ВВОД === */
   .input-area {
-    padding: 15px 20px; padding-bottom: max(15px, env(safe-area-inset-bottom));
-    background: rgba(4,8,20,0.8); backdrop-filter: blur(20px);
-    border-top: 1px solid rgba(255,255,255,0.05);
-    display: flex; gap: 10px; align-items: flex-end;
+    padding: 12px 16px; padding-bottom: max(16px, env(safe-area-inset-bottom));
+    background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(25px); -webkit-backdrop-filter: blur(25px);
+    border-top: 1px solid var(--glass-border);
+    display: flex; gap: 10px; align-items: flex-end; z-index: 10;
   }
   .input-box {
     flex: 1; position: relative;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255, 255, 255, 0.07); border: 1px solid var(--glass-border);
     border-radius: 24px; display: flex; align-items: center; transition: 0.3s;
   }
   .input-box:focus-within {
-    border-color: rgba(105,175,255,0.6); background: rgba(255,255,255,0.1);
-    box-shadow: 0 0 0 3px rgba(74,168,255,0.15);
+    border-color: rgba(43, 143, 255, 0.6); background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 3px rgba(43, 143, 255, 0.15);
   }
   textarea {
-    width: 100%; background: transparent; border: none; color: #fff;
-    padding: 14px 16px; font-size: 15px; resize: none; outline: none;
+    width: 100%; background: transparent; border: none; color: white;
+    padding: 14px 18px; font-size: 15px; resize: none; outline: none;
     max-height: 120px; font-family: inherit;
   }
-  textarea::placeholder { color: rgba(255,255,255,0.3); }
+  textarea::placeholder { color: var(--text-muted); }
   
-  .send-btn {
-    width: 46px; height: 46px; border-radius: 50%; border: none;
-    background: linear-gradient(180deg, #69afff, #2a70ee);
-    color: white; display: flex; align-items: center; justify-content: center;
+  .mic-btn, .send-btn {
+    width: 48px; height: 48px; border-radius: 50%; border: none;
+    display: flex; align-items: center; justify-content: center;
     cursor: pointer; transition: 0.2s; flex-shrink: 0;
-    box-shadow: 0 4px 15px rgba(40,120,255,0.4);
   }
-  .send-btn:active { transform: scale(0.9); }
-  .send-btn svg { width: 20px; height: 20px; margin-left: 2px; }
+  
+  .mic-btn {
+    background: rgba(255, 255, 255, 0.1); color: white;
+    border: 1px solid var(--glass-border);
+  }
+  .mic-btn.listening {
+    background: var(--mic-active); border-color: var(--mic-active);
+    animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 75, 75, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(255, 75, 75, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 75, 75, 0); }
+  }
+
+  .send-btn {
+    background: linear-gradient(180deg, var(--blue-bright), var(--blue-mid));
+    color: white; box-shadow: 0 4px 15px rgba(43, 143, 255, 0.4);
+  }
+  .send-btn:active, .mic-btn:active { transform: scale(0.9); }
+  .send-btn svg { width: 22px; height: 22px; margin-left: 2px; }
+  .mic-btn svg { width: 20px; height: 20px; }
+
+  /* === БОКОВОЕ МЕНЮ === */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(5px);
+    z-index: 100; opacity: 0; pointer-events: none; transition: 0.3s;
+  }
+  .overlay.show { opacity: 1; pointer-events: all; }
+
+  .sidebar {
+    position: fixed; top: 0; left: -300px; width: 280px; height: 100%;
+    background: rgba(15, 15, 20, 0.85); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px);
+    border-right: 1px solid var(--glass-border); z-index: 101;
+    display: flex; flex-direction: column; transition: transform 0.4s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .sidebar.show { transform: translateX(300px); }
+
+  .sidebar-header {
+    padding: 20px; padding-top: max(20px, env(safe-area-inset-top));
+    border-bottom: 1px solid var(--glass-border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .sidebar-header h2 { font-size: 16px; font-weight: 600; color: #fff; }
+
+  .new-chat-btn {
+    margin: 15px; padding: 14px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+    border: 1px solid var(--glass-border); color: white; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;
+    transition: 0.2s;
+  }
+  .new-chat-btn:active { background: rgba(255,255,255,0.15); }
+
+  .history-list {
+    flex: 1; overflow-y: auto; padding: 0 15px 20px 15px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .history-item {
+    padding: 14px 16px; border-radius: 12px; font-size: 14px; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    cursor: pointer; transition: 0.2s; display: flex; justify-content: space-between; align-items: center;
+  }
+  .history-item:hover, .history-item.active { background: rgba(255, 255, 255, 0.1); color: white; }
 
   /* Загрузка */
   .typing { display: flex; gap: 4px; padding: 4px 8px; }
   .typing span {
-    width: 6px; height: 6px; background: rgba(255,255,255,0.5); border-radius: 50%;
+    width: 6px; height: 6px; background: rgba(255, 255, 255, 0.6); border-radius: 50%;
     animation: bounce 1.4s infinite ease-in-out both;
   }
   .typing span:nth-child(1) { animation-delay: -0.32s; }
   .typing span:nth-child(2) { animation-delay: -0.16s; }
   @keyframes bounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
 </style>
 </head>
 <body>
-<div class="bg"></div>
-<div class="orb orb1"></div>
-<div class="orb orb2"></div>
 
-<header>
-  <h1>HolyClient</h1>
-  <span>AI Assistant</span>
-</header>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
 
-<div class="chat-container" id="chat">
-  <div class="msg ai">Привет! Я нейросеть HolyClient. Чем могу помочь?</div>
-</div>
+  <header>
+    <button class="icon-btn" onclick="toggleSidebar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    
+    <div class="header-title">HolyClient</div>
+    
+    <!-- Кнопка озвучки -->
+    <button class="icon-btn speak-toggle active" id="speakToggle" onclick="toggleSpeech()">
+      <svg id="speakerIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      </svg>
+    </button>
+  </header>
 
-<div class="input-area">
-  <div class="input-box">
-    <textarea id="msgInput" rows="1" placeholder="Спроси о чем-нибудь..." oninput="this.style.height = '';this.style.height = this.scrollHeight + 'px'"></textarea>
+  <div class="chat-container" id="chat"></div>
+
+  <div class="input-area">
+    <!-- Кнопка микрофона -->
+    <button class="mic-btn" id="micBtn" onclick="toggleListening()">
+      <svg id="micIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+        <line x1="12" y1="19" x2="12" y2="23"></line>
+        <line x1="8" y1="23" x2="16" y2="23"></line>
+      </svg>
+    </button>
+
+    <div class="input-box">
+      <textarea id="msgInput" rows="1" placeholder="Написать или сказать..." oninput="this.style.height = '';this.style.height = this.scrollHeight + 'px'"></textarea>
+    </div>
+    
+    <button class="send-btn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
   </div>
-  <button class="send-btn" onclick="sendMessage()">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-      <line x1="22" y1="2" x2="11" y2="13"></line>
-      <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-    </svg>
-  </button>
-</div>
+
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+  
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>История</h2>
+      <button class="icon-btn" style="width:32px; height:32px; border-radius:8px;" onclick="toggleSidebar()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    
+    <button class="new-chat-btn" onclick="createNewChat()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Новый чат
+    </button>
+
+    <div class="history-list" id="historyList"></div>
+  </div>
 
 <script>
-  const chat = document.getElementById('chat');
+  // === НАСТРОЙКИ API ===
+  const API_KEY = 'sk_EtezVbeXN7SPZ5TC8L9TR5QLYRZCXkzF'; 
+  const API_URL = 'https://text.pollinations.ai/openai';
+
+  // === ПЕРЕМЕННЫЕ ===
+  let chats = JSON.parse(localStorage.getItem('holy_chats')) || [];
+  let currentChatId = null;
+  let isGenerating = false;
+  let isSpeechEnabled = true;
+  let isListening = false;
+
+  const chatContainer = document.getElementById('chat');
   const input = document.getElementById('msgInput');
+  const historyList = document.getElementById('historyList');
+  const micBtn = document.getElementById('micBtn');
 
-  // Ввод по Enter
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
+  // === РАСПОЗНАВАНИЕ РЕЧИ ===
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'ru-RU';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      isListening = true;
+      micBtn.classList.add('listening');
+      input.placeholder = "Слушаю...";
+    };
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      input.value = transcript;
+      input.style.height = 'auto';
+      input.style.height = input.scrollHeight + 'px';
+      // Небольшая задержка перед отправкой, чтобы текст успел отобразиться
+      setTimeout(() => sendMessage(), 300); 
+    };
+
+    recognition.onend = () => {
+      isListening = false;
+      micBtn.classList.remove('listening');
+      input.placeholder = "Написать или сказать...";
+    };
+
+    recognition.onerror = (e) => {
+      console.error(e.error);
+      isListening = false;
+      micBtn.classList.remove('listening');
+      input.placeholder = "Ошибка микрофона";
+      setTimeout(() => input.placeholder = "Написать или сказать...", 2000);
+    };
+  }
+
+  function toggleListening() {
+    if (!recognition) {
+      alert('Ваш телефон/браузер не поддерживает распознавание речи.');
+      return;
     }
-  });
-
-  async function sendMessage() {
-    const text = input.value.trim();
-    if (!text) return;
-
-    // Добавляем сообщение пользователя
-    addMsg(text, 'user');
-    input.value = '';
-    input.style.height = '';
-
-    // Показываем индикатор загрузки
-    const typingId = showTyping();
-
-    try {
-      // Бесплатный открытый API (Pollinations AI). 
-      // Ограничение: ~1 запрос в 3 секунды. Если не работает - меняем на другой.
-      const response = await fetch('https://text.pollinations.ai/' + encodeURIComponent(text));
-      const data = await response.text();
-      
-      removeTyping(typingId);
-      
-      // Убираем возможные теги из ответа
-      const cleanText = data.replace(/<[^>]*>?/gm, '');
-      addMsg(cleanText, 'ai');
-
-    } catch (err) {
-      removeTyping(typingId);
-      addMsg('Ошибка соединения с нейросетью. Попробуй еще раз.', 'ai');
+    if (isListening) {
+      recognition.stop();
+    } else {
+      // Останавливаем текущую озвучку, чтобы не мешала
+      window.speechSynthesis.cancel();
+      recognition.start();
     }
   }
 
-  function addMsg(text, type) {
+  // === ОЗВУЧКА (TTS) ===
+  function toggleSpeech() {
+    isSpeechEnabled = !isSpeechEnabled;
+    const toggle = document.getElementById('speakToggle');
+    const icon = document.getElementById('speakerIcon');
+    
+    if (isSpeechEnabled) {
+      toggle.classList.add('active');
+      icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>';
+    } else {
+      toggle.classList.remove('active');
+      window.speechSynthesis.cancel();
+      icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>';
+    }
+  }
+
+  function speakText(text) {
+    if (!isSpeechEnabled || !window.speechSynthesis) return;
+    
+    window.speechSynthesis.cancel(); // Прерываем старое чтение
+    
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'ru-RU'; // Настраиваем на русский
+    utterance.rate = 1.0; 
+    
+    // Ищем мужской голос
+    const voices = window.speechSynthesis.getVoices();
+    const maleVoice = voices.find(v => 
+      (v.lang.includes('ru') || v.lang.includes('RU')) && 
+      (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('yuri') || v.name.toLowerCase().includes('pavel') || v.name.toLowerCase().includes('муж'))
+    );
+    
+    if (maleVoice) {
+      utterance.voice = maleVoice;
+    } else {
+      // Если чисто мужского нет, берем любой русский
+      const ruVoice = voices.find(v => v.lang.includes('ru'));
+      if (ruVoice) utterance.voice = ruVoice;
+    }
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  // === УПРАВЛЕНИЕ ЧАТАМИ ===
+  function init() {
+    // Подгружаем голоса (в некоторых браузерах они грузятся асинхронно)
+    if (window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = () => {};
+    }
+
+    if (chats.length === 0) {
+      createNewChat();
+    } else {
+      openChat(chats[chats.length - 1].id);
+    }
+    renderHistory();
+  }
+
+  function createNewChat() {
+    if (isGenerating) return;
+    const newChat = { id: Date.now().toString(), title: 'Новый диалог', messages: [] };
+    chats.push(newChat);
+    saveChats();
+    openChat(newChat.id);
+    renderHistory();
+    toggleSidebar();
+  }
+
+  function openChat(id) {
+    if (isGenerating) return;
+    currentChatId = id;
+    const chat = chats.find(c => c.id === id);
+    if (!chat) return;
+
+    chatContainer.innerHTML = '';
+    if (chat.messages.length === 0) {
+      addMsg('Привет! Я HolyClient. Чем могу помочь?', 'ai', false);
+    } else {
+      chat.messages.forEach(msg => {
+        addMsg(msg.content, msg.role === 'user' ? 'user' : 'ai', false);
+      });
+    }
+    renderHistory();
+  }
+
+  function saveChats() {
+    localStorage.setItem('holy_chats', JSON.stringify(chats));
+  }
+
+  function renderHistory() {
+    historyList.innerHTML = '';
+    [...chats].reverse().forEach(chat => {
+      const item = document.createElement('div');
+      item.className = `history-item ${chat.id === currentChatId ? 'active' : ''}`;
+      item.innerHTML = `
+        <span class="title">${chat.title}</span>
+        <span class="delete-btn" onclick="deleteChat(event, '${chat.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
+        </span>
+      `;
+      item.onclick = (e) => {
+        if(e.target.closest('.delete-btn')) return;
+        openChat(chat.id);
+        toggleSidebar();
+      };
+      historyList.appendChild(item);
+    });
+  }
+
+  function deleteChat(e, id) {
+    e.stopPropagation();
+    if (isGenerating) return;
+    chats = chats.filter(c => c.id !== id);
+    saveChats();
+    if (currentChatId === id) {
+      if (chats.length > 0) openChat(chats[chats.length - 1].id);
+      else createNewChat();
+    } else {
+      renderHistory();
+    }
+  }
+
+  // === ОТПРАВКА ===
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text || isGenerating) return;
+
+    const chat = chats.find(c => c.id === currentChatId);
+    if (!chat) return;
+
+    if (chat.messages.length === 0) {
+      chat.title = text.substring(0, 25) + (text.length > 25 ? '...' : '');
+      renderHistory();
+    }
+
+    addMsg(text, 'user', true);
+    chat.messages.push({ role: 'user', content: text });
+    saveChats();
+
+    input.value = '';
+    input.style.height = '';
+    
+    isGenerating = true;
+    const typingId = showTyping();
+
+    try {
+      // Добавляем системный промпт, чтобы бот отвечал кратко (удобно для озвучки)
+      const messagesToSend = [
+        { role: 'system', content: 'Ты голосовой ассистент HolyClient. Отвечай кратко, дружелюбно и по делу. Твои ответы будут озвучиваться.' },
+        ...chat.messages
+      ];
+
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${API_KEY}`
+        },
+        body: JSON.stringify({
+          model: 'openai',
+          messages: messagesToSend
+        })
+      });
+
+      if (!response.ok) throw new Error('Ошибка API');
+      
+      const data = await response.json();
+      const aiText = data.choices[0].message.content;
+
+      removeTyping(typingId);
+      addMsg(aiText, 'ai', true);
+      
+      // Озвучиваем ответ
+      speakText(aiText);
+
+      chat.messages.push({ role: 'assistant', content: aiText });
+      saveChats();
+
+    } catch (err) {
+      removeTyping(typingId);
+      addMsg('Ошибка сети. Проверь интернет.', 'ai', true);
+    } finally {
+      isGenerating = false;
+    }
+  }
+
+  // === ВСПОМОГАТЕЛЬНЫЕ ===
+  function addMsg(text, type, animate = true) {
     const div = document.createElement('div');
     div.className = `msg ${type}`;
+    if (!animate) div.style.animation = 'none';
     div.textContent = text;
-    chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
+    chatContainer.appendChild(div);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
   }
 
   function showTyping() {
@@ -196,8 +546,8 @@
     div.className = 'msg ai';
     div.id = id;
     div.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
-    chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
+    chatContainer.appendChild(div);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
     return id;
   }
 
@@ -205,6 +555,23 @@
     const el = document.getElementById(id);
     if (el) el.remove();
   }
+
+  function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('show');
+    document.getElementById('overlay').classList.toggle('show');
+  }
+
+  // Обработка Enter
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+
+  // Запуск
+  init();
+
 </script>
 </body>
 </html>
