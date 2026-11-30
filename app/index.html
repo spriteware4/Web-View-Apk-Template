@@ -1,55 +1,1130 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Bare Web Template</title>
-    <script>
-      // Apply the saved theme before first paint, so there is no flash.
-      try {
-        var saved = localStorage.getItem("theme");
-        var dark = saved
-          ? saved === "dark"
-          : matchMedia("(prefers-color-scheme: dark)").matches;
-        if (dark) document.documentElement.classList.add("dark");
-      } catch (e) {}
-    </script>
-    <link rel="stylesheet" href="./style.css" />
-  </head>
-  <body>
-    <header class="bar">
-      <span class="brand">Bare Template</span>
-      <button
-        id="theme-toggle"
-        class="icon-btn"
-        type="button"
-        aria-label="Switch to dark mode"
-        aria-pressed="false"
-      >
-        <svg class="icon moon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HolyClient</title>
+<style>
+  :root {
+    --blue-bright: #7bb8ff;
+    --blue-mid: #2b8fff;
+    --blue-deep: #1a6fe0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", system-ui, sans-serif;
+    background: #040814;
+    color: #eaf4ff;
+    position: relative;
+    height: 100%;
+    user-select: none;
+  }
+
+  /* ---------- Фон ---------- */
+  .bg {
+    position: fixed; inset: 0; z-index: -4;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, #0b2a63 0%, transparent 60%),
+      radial-gradient(ellipse 70% 55% at 85% 85%, #0a1e4d 0%, transparent 62%),
+      radial-gradient(ellipse 60% 60% at 50% 50%, #061033 0%, #040814 72%);
+  }
+  .orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(90px); opacity: .45; z-index: -3;
+    animation: float 22s ease-in-out infinite;
+  }
+  .orb1 { width: 520px; height: 520px; background: #1e5bff; top: -140px; left: -120px; }
+  .orb2 { width: 420px; height: 420px; background: #00c2ff; bottom: -140px; right: -100px; animation-delay: -8s; }
+  .orb3 { width: 380px; height: 380px; background: #5b2bff; top: 46%; left: 62%; animation-delay: -15s; opacity: .35; }
+  @keyframes float {
+    0%,100% { transform: translate(0,0) scale(1); }
+    33%     { transform: translate(60px,-45px) scale(1.12); }
+    66%     { transform: translate(-45px,55px) scale(.92); }
+  }
+  .vignette {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(2,6,18,.75) 100%);
+  }
+
+  canvas { position: fixed; inset: 0; z-index: -2; display: block; }
+
+  /* ---------- Заголовок ---------- */
+  .title {
+    position: fixed; top: 34px; left: 50%; transform: translateX(-50%);
+    text-align: center; z-index: 10; pointer-events: none;
+    animation: fadeDown .9s cubic-bezier(.34,1.3,.64,1) both;
+  }
+  .title h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 700; letter-spacing: -.035em; line-height: 1.05;
+    background: linear-gradient(180deg, #ffffff 0%, #8cc4ff 55%, #3d8bf0 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 28px rgba(74,168,255,.45));
+  }
+  .title p {
+    margin-top: 8px; font-size: 11px; font-weight: 600;
+    color: rgba(170,205,255,.55);
+    letter-spacing: .28em; text-transform: uppercase;
+  }
+  @keyframes fadeDown { from { opacity: 0; transform: translate(-50%, -14px); } }
+
+  .admin-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 10px;
+    padding: 4px 10px;
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    background: linear-gradient(180deg, rgba(120,185,255,.95), rgba(50,125,242,.9));
+    color: white;
+    box-shadow: 0 3px 12px rgba(74,168,255,.5);
+    animation: badgeIn 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+    pointer-events: auto;
+  }
+  @keyframes badgeIn {
+    from { opacity: 0; transform: scale(0.7) translateY(-4px); }
+  }
+
+  /* ---------- Жидкое стекло ---------- */
+  .glass {
+    position: relative;
+    background: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.035));
+    backdrop-filter: blur(26px) saturate(180%);
+    -webkit-backdrop-filter: blur(26px) saturate(180%);
+    border: 1px solid rgba(255,255,255,.16);
+    box-shadow:
+      0 14px 44px rgba(0,0,0,.5),
+      0 0 0 1px rgba(74,168,255,.07),
+      inset 0 1px 1px rgba(255,255,255,.38),
+      inset 0 -1px 1px rgba(0,0,0,.22);
+    border-radius: 26px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .glass::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 110% 65% at 50% -10%, rgba(255,255,255,.3), transparent 62%);
+  }
+  .glass::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    box-shadow: inset 0 0 22px rgba(120,180,255,.08);
+  }
+
+  /* ---------- Статистика ---------- */
+  .stats {
+    position: fixed; top: 32px; right: 32px; z-index: 10;
+    padding: 13px 16px; border-radius: 20px;
+    font-size: 12px; font-weight: 600;
+    display: flex; flex-direction: column; gap: 6px;
+    min-width: 178px;
+    font-variant-numeric: tabular-nums;
+    animation: fadeIn 1s .2s cubic-bezier(.34,1.3,.64,1) both;
+  }
+  .stats .row-s { display: flex; justify-content: space-between; gap: 14px; position: relative; z-index: 1; }
+  .stats .k { color: rgba(150,190,255,.55); font-weight: 500; }
+  .stats .v { color: var(--blue-bright); transition: color .4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } }
+
+  /* ---------- Панель управления ---------- */
+  .ui {
+    position: fixed; left: 50%; bottom: 32px;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center;
+    width: min(92vw, 660px);
+    z-index: 10;
+    animation: riseUp .8s .1s cubic-bezier(.34,1.3,.64,1) both;
+  }
+  @keyframes riseUp { from { opacity: 0; transform: translate(-50%, 30px); } }
+
+  .panel {
+    width: 100%; padding: 18px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .label {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .16em;
+    color: rgba(170,205,255,.55); font-weight: 700; padding-left: 6px;
+    margin-bottom: 9px;
+  }
+
+  /* ---------- Сегментированный контрол ---------- */
+  .segmented {
+    position: relative;
+    display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
+    padding: 5px; border-radius: 19px;
+    background: rgba(8,22,54,.4);
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.09);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.1), inset 0 -2px 8px rgba(0,0,0,.35);
+    isolation: isolate;
+  }
+  .segmented-indicator {
+    position: absolute;
+    top: 5px; bottom: 5px; left: 5px;
+    border-radius: 15px;
+    background: linear-gradient(180deg, rgba(120,185,255,.95), rgba(50,125,242,.92));
+    box-shadow:
+      0 5px 16px rgba(40,120,255,.55),
+      inset 0 1px 0 rgba(255,255,255,.7),
+      inset 0 -1px 2px rgba(0,40,120,.35);
+    transition: transform .5s cubic-bezier(.34,1.45,.64,1);
+    z-index: 0; pointer-events: none;
+  }
+  .segmented-indicator::after {
+    content: ''; position: absolute; inset: 1px; border-radius: inherit;
+    background: linear-gradient(180deg, rgba(255,255,255,.42), transparent 48%);
+  }
+  .seg-btn {
+    position: relative; z-index: 1;
+    background: transparent; border: none;
+    color: rgba(190,218,255,.65);
+    font-size: 13.5px; font-weight: 600;
+    padding: 11px 8px; border-radius: 15px;
+    cursor: pointer; font-family: inherit;
+    letter-spacing: -.01em;
+    transition: color .35s ease, transform .16s ease;
+  }
+  .seg-btn.active { color: #fff; text-shadow: 0 1px 8px rgba(0,20,60,.4); }
+  .seg-btn:active { transform: scale(.95); }
+
+  /* ---------- Кнопки-действия ---------- */
+  .row { display: flex; gap: 12px; }
+  .btn {
+    flex: 1; position: relative;
+    padding: 15px 18px; border-radius: 19px;
+    border: 1px solid rgba(255,255,255,.18);
+    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.045));
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    color: #eaf4ff; font-family: inherit; font-weight: 600; font-size: 14px;
+    cursor: pointer; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    box-shadow:
+      0 9px 26px rgba(0,0,0,.38),
+      inset 0 1px 0 rgba(255,255,255,.45),
+      inset 0 -1px 1px rgba(0,0,0,.22);
+    transition: transform .18s cubic-bezier(.34,1.56,.64,1),
+                background .3s ease, box-shadow .3s ease;
+  }
+  .btn::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(circle at 50% -20%, rgba(255,255,255,.4), transparent 65%);
+  }
+  .btn:hover { background: linear-gradient(180deg, rgba(255,255,255,.23), rgba(255,255,255,.09)); }
+  .btn:active {
+    transform: scale(.955);
+    box-shadow: 0 4px 14px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .btn.accent {
+    background: linear-gradient(180deg, rgba(105,175,255,.97), rgba(42,112,238,.93));
+    border-color: rgba(160,210,255,.5);
+    box-shadow:
+      0 10px 32px rgba(40,120,255,.55),
+      inset 0 1px 0 rgba(255,255,255,.65),
+      inset 0 -2px 5px rgba(0,40,120,.45);
+  }
+  .btn.accent:hover { background: linear-gradient(180deg, rgba(125,190,255,1), rgba(58,128,252,.96)); }
+
+  .icon { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ---------- Logout ---------- */
+  .logout-btn {
+    display: none;
+    align-items: center; justify-content: center; gap: 6px;
+    padding: 11px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(255,140,140,.22);
+    background: rgba(80,20,30,.3);
+    color: rgba(255,180,180,.85);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    position: relative;
+    z-index: 1;
+  }
+  .logout-btn:hover {
+    border-color: rgba(255,140,140,.5);
+    background: rgba(120,30,40,.4);
+    color: #ffb4b4;
+  }
+  .logout-btn:active { transform: scale(.97); }
+
+  /* ---------- Модалка входа ---------- */
+  .login-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    background: rgba(2, 6, 20, 0.65);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .login-overlay.show {
+    opacity: 1; pointer-events: all;
+  }
+  .login-modal {
+    width: min(100%, 380px);
+    padding: 30px 26px 24px;
+    border-radius: 28px;
+    text-align: center;
+    animation: modalIn 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.9) translateY(24px); }
+  }
+  .login-badge {
+    width: 58px; height: 58px;
+    margin: 0 auto 18px;
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, rgba(105,175,255,.95), rgba(42,112,238,.9));
+    box-shadow: 0 12px 32px rgba(40,120,255,.55), inset 0 1px 0 rgba(255,255,255,.6);
+    color: white;
+  }
+  .login-modal h2 {
+    margin: 0 0 10px;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #eaf4ff;
+  }
+  .login-desc {
+    margin: 0 0 22px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: rgba(170,205,255,.7);
+  }
+  .login-desc b { color: #7bb8ff; font-weight: 600; }
+  .login-form {
+    display: flex; flex-direction: column; gap: 10px;
+    position: relative; z-index: 1;
+  }
+  .login-input {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,.14);
+    background: rgba(8,22,54,.55);
+    color: #eaf4ff;
+    font-family: inherit;
+    font-size: 14.5px;
+    outline: none;
+    transition: border-color .3s, box-shadow .3s, background .3s;
+  }
+  .login-input::placeholder { color: rgba(150,190,255,.4); }
+  .login-input:focus {
+    border-color: rgba(105,175,255,.6);
+    background: rgba(12,32,72,.75);
+    box-shadow: 0 0 0 4px rgba(74,168,255,.15);
+  }
+  .login-error {
+    min-height: 18px;
+    font-size: 12.5px;
+    color: #ff8080;
+    font-weight: 500;
+    text-align: left;
+    padding-left: 4px;
+    transition: opacity .2s;
+  }
+  .login-submit {
+    width: 100%;
+    margin-top: 2px;
+    flex: none;
+  }
+  .login-modal.shake { animation: shake 0.5s cubic-bezier(.36,.07,.19,.97); }
+  @keyframes shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-6px); }
+    40%, 60% { transform: translateX(6px); }
+  }
+  .demo-hint {
+    margin-top: 16px;
+    background: none; border: none;
+    color: rgba(150,190,255,.35);
+    font-size: 11px;
+    font-family: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    transition: color .2s;
+    position: relative; z-index: 1;
+  }
+  .demo-hint:hover { color: rgba(150,190,255,.7); }
+
+  /* ---------- Тост ---------- */
+  .toast {
+    position: fixed;
+    top: 100px;
+    left: 50%;
+    transform: translate(-50%, -20px);
+    padding: 12px 22px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(105,175,255,.97), rgba(42,112,238,.93));
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 12px 32px rgba(40,120,255,.55), inset 0 1px 0 rgba(255,255,255,.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
+    z-index: 200;
+    white-space: nowrap;
+    letter-spacing: -0.01em;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @keyframes ripple-anim {
+    to { transform: scale(1); opacity: 0; }
+  }
+
+  /* ===== ИНТРО-ЗАСТАВКА ===== */
+  .intro-overlay {
+    position: fixed; inset: 0; z-index: 1000;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: #040814;
+    transition: opacity 1s cubic-bezier(0.4, 0, 0.2, 1),
+                visibility 1s;
+  }
+  .intro-overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .intro-title {
+    font-size: clamp(42px, 10vw, 78px);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    background: linear-gradient(180deg, #ffffff 0%, #8cc4ff 55%, #3d8bf0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 8px 40px rgba(74, 168, 255, 0.5));
+    opacity: 0;
+    transform: scale(0.8) translateY(20px);
+    animation: introTitleIn 1s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  @keyframes introTitleIn {
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  .intro-subtitle {
+    margin-top: 16px;
+    font-size: clamp(13px, 2.5vw, 16px);
+    font-weight: 500;
+    color: rgba(170, 205, 255, 0.55);
+    letter-spacing: 0.08em;
+    opacity: 0;
+    transform: translateY(10px);
+    animation: introSubIn 0.8s 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  @keyframes introSubIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .intro-loader {
+    margin-top: 40px;
+    width: 120px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 99px;
+    overflow: hidden;
+    opacity: 0;
+    animation: introLoaderIn 0.5s 1.4s ease forwards;
+  }
+  .intro-loader-bar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, #7bb8ff, #2b8fff);
+    border-radius: 99px;
+    animation: loaderSlide 1.5s 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes introLoaderIn { to { opacity: 1; } }
+  @keyframes loaderSlide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .intro-footer {
+    position: absolute;
+    bottom: 50px;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(170, 205, 255, 0.35);
+    letter-spacing: 0.06em;
+    opacity: 0;
+    transform: translateY(8px);
+    animation: introFooterIn 0.8s 2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+  @keyframes introFooterIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .intro-footer span {
+    color: rgba(123, 184, 255, 0.7);
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .stats { top: 16px; right: 14px; padding: 10px 13px; font-size: 11px; min-width: 158px; border-radius: 16px; }
+    .title { top: 20px; }
+    .title p { font-size: 10px; letter-spacing: .22em; }
+    .ui { bottom: 18px; }
+    .panel { padding: 14px; gap: 13px; border-radius: 22px; }
+    .btn { padding: 14px; font-size: 13px; }
+    .seg-btn { font-size: 12.5px; padding: 10px 6px; }
+    .login-modal { padding: 26px 20px 20px; }
+    .toast { top: 90px; font-size: 12px; padding: 11px 18px; }
+    .intro-footer { bottom: 34px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== ИНТРО-ЗАСТАВКА ===== -->
+<div class="intro-overlay" id="introOverlay">
+  <div class="intro-title">HolyClient</div>
+  <div class="intro-subtitle">Liquid Glass Neural Network</div>
+  <div class="intro-loader"><div class="intro-loader-bar"></div></div>
+  <div class="intro-footer">Сделано <span>@z9hzxxx</span> в тикток</div>
+</div>
+
+<div class="bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+<div class="vignette"></div>
+
+<canvas id="net"></canvas>
+
+<div class="title">
+  <h1>HolyClient</h1>
+  <p>Liquid Glass · Blue</p>
+  <div class="admin-badge" id="adminBadge" style="display:none;">
+    <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" style="display:inline-block;vertical-align:middle;"><path d="M12 2l2.5 7h7.5l-6 4.5 2.3 7-6.3-4.6L5.7 20.5l2.3-7L2 9h7.5z"/></svg>
+    <span>ADMIN</span>
+  </div>
+</div>
+
+<div class="stats glass" id="stats">
+  <div class="row-s"><span class="k">Нейроны</span><span class="v" id="stat-nodes">0</span></div>
+  <div class="row-s"><span class="k">Связи</span><span class="v" id="stat-conn">0</span></div>
+  <div class="row-s"><span class="k">Сигналы</span><span class="v" id="stat-sig">0</span></div>
+  <div class="row-s"><span class="k">Символы</span><span class="v" id="stat-symbols">0 / 40 000</span></div>
+</div>
+
+<div class="ui">
+  <div class="panel glass">
+
+    <div>
+      <div class="label">Скорость</div>
+      <div class="segmented" id="speed-seg">
+        <div class="segmented-indicator" id="speed-ind"></div>
+        <button class="seg-btn" data-speed="0.5">Медленно</button>
+        <button class="seg-btn active" data-speed="1">Норма</button>
+        <button class="seg-btn" data-speed="2">Быстро</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="label">Плотность</div>
+      <div class="segmented" id="density-seg">
+        <div class="segmented-indicator" id="density-ind"></div>
+        <button class="seg-btn" data-density="0">Мало</button>
+        <button class="seg-btn active" data-density="1">Средне</button>
+        <button class="seg-btn" data-density="2">Много</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn" id="btn-pause">
+        <svg class="icon" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="5" width="4.2" height="14" rx="1.4"/>
+          <rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/>
         </svg>
-        <svg class="icon sun" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="4" />
-          <path
-            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-          />
-        </svg>
+        <span id="pause-label">Пауза</span>
       </button>
-    </header>
+      <button class="btn accent" id="btn-pulse">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 2 3 14h8l-1 8 10-12h-8z"/>
+        </svg>
+        Импульс
+      </button>
+    </div>
 
-    <main>
-      <section class="card">
-        <h1>Hello</h1>
-        <p class="muted">
-          Everything is local: <code>index.html</code>, <code>style.css</code>,
-          <code>script.js</code>. No CDN, no icons to download (inline SVG only).
-        </p>
-        <button id="btn" class="btn" type="button">Click me</button>
-        <p id="out" class="muted" role="status"></p>
-      </section>
-    </main>
+    <button class="logout-btn" id="logoutBtn">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+      </svg>
+      Выйти из админа
+    </button>
 
-    <script src="./script.js"></script>
-  </body>
+  </div>
+</div>
+
+<!-- Модалка входа -->
+<div class="login-overlay" id="loginOverlay" aria-hidden="true">
+  <div class="login-modal glass" id="loginModal" role="dialog" aria-labelledby="loginTitle" aria-modal="true">
+    <div class="login-badge">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="10" width="16" height="11" rx="2.5"/>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+      </svg>
+    </div>
+    <h2 id="loginTitle">Лимит символов</h2>
+    <p class="login-desc">Вы использовали <b>40 000 символов</b>.<br>Войдите в аккаунт, чтобы продолжить.</p>
+    <form id="loginForm" class="login-form" autocomplete="off">
+      <input type="text" id="loginUser" class="login-input" placeholder="Логин" autocomplete="username" spellcheck="false">
+      <input type="password" id="loginPass" class="login-input" placeholder="Пароль" autocomplete="current-password">
+      <div class="login-error" id="loginError"></div>
+      <button type="submit" class="btn accent login-submit">Войти</button>
+    </form>
+    <button type="button" class="demo-hint" id="demoHint">подсказка для теста</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= CANVAS ================= */
+  const canvas = document.getElementById('net');
+  const ctx = canvas.getContext('2d');
+
+  let DPR = Math.min(window.devicePixelRatio || 1, 2);
+  let W = 0, H = 0;
+
+  const state = { speed: 1, density: 1, paused: false, time: 0 };
+
+  let nodes = [];
+  let connections = [];
+  let signals = [];
+  let firstLayerConns = [];
+
+  const mouse = { x: -99999, y: -99999, active: false };
+
+  const DENSITY = [
+    [3, 5, 5, 3],
+    [4, 7, 9, 7, 4],
+    [5, 9, 12, 12, 9, 5]
+  ];
+
+  /* ================= ЛИМИТЫ / АККАУНТ ================= */
+  const ADMIN_USER = 'HolyHoly';
+  const ADMIN_PASS = 'ZzzZzzz';
+  const SYMBOL_LIMIT = 40000;
+  const SYMBOLS_PER_SIGNAL = 10;
+
+  let totalSymbols = 0;
+  let isAdmin = localStorage.getItem('nn_admin') === 'true';
+  let blocked = false;
+
+  /* ================= ПОСТРОЕНИЕ СЕТИ ================= */
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.width  = Math.floor(window.innerWidth  * DPR);
+    H = canvas.height = Math.floor(window.innerHeight * DPR);
+    canvas.style.width  = window.innerWidth  + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    build();
+  }
+
+  function build() {
+    const cfg = DENSITY[state.density];
+    const L = cfg.length;
+
+    nodes = [];
+    connections = [];
+    signals = [];
+
+    const marginX = W * 0.15;
+    const marginY = H * 0.24;
+    const availW  = W - marginX * 2;
+    const availH  = H - marginY * 2;
+
+    const byLayer = [];
+
+    for (let li = 0; li < L; li++) {
+      const count = cfg[li];
+      const x = marginX + (availW * li / Math.max(1, L - 1));
+      const arr = [];
+
+      for (let i = 0; i < count; i++) {
+        const y = marginY + (availH * (i + 0.5) / count);
+        const node = {
+          x, y, ox: x, oy: y,
+          r: (5 + Math.random() * 2.6) * DPR,
+          phase: Math.random() * Math.PI * 2,
+          layer: li,
+          activation: 0,
+          hover: 0,
+          outs: []
+        };
+        nodes.push(node);
+        arr.push(node);
+      }
+      byLayer.push(arr);
+    }
+
+    for (let li = 1; li < L; li++) {
+      const prev = byLayer[li - 1];
+      const cur  = byLayer[li];
+      for (const a of prev) {
+        for (const b of cur) {
+          const conn = { a, b, weight: 0.35 + Math.random() * 0.65, glow: 0 };
+          connections.push(conn);
+          a.outs.push(conn);
+        }
+      }
+    }
+
+    firstLayerConns = connections.filter(c => c.a.layer === 0);
+
+    document.getElementById('stat-nodes').textContent = nodes.length;
+    document.getElementById('stat-conn').textContent  = connections.length;
+  }
+
+  /* ================= СИГНАЛЫ ================= */
+  function spawnSignal(conn, depth) {
+    if (blocked) return;
+    if (signals.length > 380) return;
+
+    totalSymbols += SYMBOLS_PER_SIGNAL;
+
+    signals.push({
+      conn,
+      t: 0,
+      depth: depth || 0,
+      speed: 0.0035 + Math.random() * 0.005,
+      color: Math.random() < 0.16 ? 'white' : 'blue',
+      size: (1.5 + Math.random() * 1.5) * DPR
+    });
+  }
+
+  function triggerPulse() {
+    if (blocked) return;
+    for (const c of firstLayerConns) {
+      spawnSignal(c, 0);
+    }
+  }
+
+  /* ================= АНИМАЦИЯ ================= */
+  let last = performance.now();
+  let statTimer = 0;
+
+  function loop(now) {
+    const dt = Math.min(60, now - last);
+    last = now;
+
+    if (!state.paused) {
+      state.time += dt;
+      update(dt);
+    }
+    draw();
+
+    statTimer += dt;
+    if (statTimer > 180) {
+      statTimer = 0;
+      document.getElementById('stat-sig').textContent = signals.length;
+      updateSymbolsDisplay();
+
+      if (!isAdmin && totalSymbols >= SYMBOL_LIMIT && !blocked) {
+        showLoginModal();
+      }
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  function update(dt) {
+    if (blocked) return;
+
+    const speed = state.speed;
+
+    if (firstLayerConns.length &&
+        Math.random() < 0.055 * speed * (1 + state.density * 0.35)) {
+      spawnSignal(firstLayerConns[Math.floor(Math.random() * firstLayerConns.length)], 0);
+    }
+
+    const R = 230 * DPR, R2 = R * R;
+
+    for (const n of nodes) {
+      let tx = n.ox, ty = n.oy;
+
+      if (mouse.active) {
+        const dx = n.ox - mouse.x;
+        const dy = n.oy - mouse.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < R2) {
+          const d = Math.sqrt(d2) || 1;
+          const f = (1 - d / R) * 46 * DPR;
+          tx += (dx / d) * f;
+          ty += (dy / d) * f;
+          n.hover = Math.min(1, n.hover + dt * 0.007);
+        } else {
+          n.hover = Math.max(0, n.hover - dt * 0.004);
+        }
+      } else {
+        n.hover = Math.max(0, n.hover - dt * 0.004);
+      }
+
+      n.x += (tx - n.x) * 0.09;
+      n.y += (ty - n.y) * 0.09;
+      n.activation *= 0.935;
+    }
+
+    for (let i = signals.length - 1; i >= 0; i--) {
+      const s = signals[i];
+      s.t += s.speed * speed * (dt / 16.67);
+
+      if (s.t >= 1) {
+        const b = s.conn.b;
+        b.activation = Math.min(1, b.activation + 0.9);
+        s.conn.glow = Math.min(1, s.conn.glow + 0.75);
+
+        if (s.depth < 7 && Math.random() < 0.72 && b.outs.length) {
+          spawnSignal(b.outs[Math.floor(Math.random() * b.outs.length)], s.depth + 1);
+        }
+        signals.splice(i, 1);
+      }
+    }
+
+    for (const c of connections) {
+      if (c.glow > 0.001) c.glow *= 0.94;
+      else c.glow = 0;
+    }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.lineCap = 'round';
+    for (const c of connections) {
+      const alpha = 0.045 + c.weight * 0.075 + c.glow * 0.55;
+      ctx.strokeStyle = 'rgba(110,170,255,' + alpha.toFixed(3) + ')';
+      ctx.lineWidth = (0.6 + c.glow * 1.4) * DPR;
+      ctx.beginPath();
+      ctx.moveTo(c.a.x, c.a.y);
+      ctx.lineTo(c.b.x, c.b.y);
+      ctx.stroke();
+    }
+
+    for (const n of nodes) {
+      const pulse = 0.5 + 0.5 * Math.sin(state.time * 0.0021 + n.phase);
+      const r = n.r * (0.92 + pulse * 0.14 + n.activation * 0.55 + n.hover * 0.45);
+
+      const glowR = r * (3 + n.activation * 4.5 + n.hover * 2);
+      const intensity = 0.14 + n.activation * 0.5 + n.hover * 0.3;
+
+      const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, glowR);
+      g.addColorStop(0,   'rgba(130,195,255,' + intensity.toFixed(3) + ')');
+      g.addColorStop(0.4, 'rgba(70,140,255,'  + (intensity * 0.5).toFixed(3) + ')');
+      g.addColorStop(1,   'rgba(40,90,220,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
+      ctx.fill();
+
+      const core = ctx.createRadialGradient(
+        n.x - r * 0.32, n.y - r * 0.32, 0,
+        n.x, n.y, r
+      );
+      core.addColorStop(0,   'rgba(235,248,255,.95)');
+      core.addColorStop(0.45,'rgba(125,185,255,.92)');
+      core.addColorStop(1,   'rgba(48,108,228,.88)');
+      ctx.fillStyle = core;
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    for (const s of signals) {
+      const a = s.conn.a, b = s.conn.b;
+      const x = a.x + (b.x - a.x) * s.t;
+      const y = a.y + (b.y - a.y) * s.t;
+
+      const gr = s.size * 6.5;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, gr);
+
+      if (s.color === 'white') {
+        g.addColorStop(0,   'rgba(255,255,255,.95)');
+        g.addColorStop(0.28,'rgba(190,225,255,.6)');
+        g.addColorStop(1,   'rgba(130,185,255,0)');
+      } else {
+        g.addColorStop(0,   'rgba(165,222,255,1)');
+        g.addColorStop(0.28,'rgba(92,162,255,.68)');
+        g.addColorStop(1,   'rgba(40,110,255,0)');
+      }
+
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, gr, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,.96)';
+      ctx.beginPath();
+      ctx.arc(x, y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /* ================= ДИСПЛЕЙ СИМВОЛОВ ================= */
+  const symbolsEl = document.getElementById('stat-symbols');
+
+  function updateSymbolsDisplay() {
+    if (isAdmin) {
+      symbolsEl.textContent = totalSymbols.toLocaleString('ru-RU') + ' / ∞';
+      symbolsEl.style.color = '#8cc4ff';
+    } else {
+      const shown = Math.min(totalSymbols, SYMBOL_LIMIT);
+      symbolsEl.textContent = shown.toLocaleString('ru-RU') + ' / 40 000';
+      const ratio = totalSymbols / SYMBOL_LIMIT;
+      if (ratio >= 0.9) symbolsEl.style.color = '#ff9a6e';
+      else if (ratio >= 0.7) symbolsEl.style.color = '#ffc46e';
+      else symbolsEl.style.color = '';
+    }
+  }
+
+  /* ================= МОДАЛКА ВХОДА ================= */
+  const loginOverlay = document.getElementById('loginOverlay');
+  const loginModal   = document.getElementById('loginModal');
+  const loginForm    = document.getElementById('loginForm');
+  const loginUser    = document.getElementById('loginUser');
+  const loginPass    = document.getElementById('loginPass');
+  const loginError   = document.getElementById('loginError');
+
+  function showLoginModal() {
+    blocked = true;
+    loginOverlay.classList.add('show');
+    loginOverlay.setAttribute('aria-hidden', 'false');
+    loginError.textContent = '';
+    loginPass.value = '';
+    setTimeout(() => loginUser.focus(), 320);
+  }
+
+  function hideLoginModal() {
+    blocked = false;
+    loginOverlay.classList.remove('show');
+    loginOverlay.setAttribute('aria-hidden', 'true');
+    loginUser.value = '';
+    loginPass.value = '';
+    loginError.textContent = '';
+  }
+
+  function shakeModal() {
+    loginModal.classList.remove('shake');
+    void loginModal.offsetWidth;
+    loginModal.classList.add('shake');
+  }
+
+  loginForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const u = loginUser.value.trim();
+    const p = loginPass.value;
+
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+      isAdmin = true;
+      localStorage.setItem('nn_admin', 'true');
+      hideLoginModal();
+      updateAdminUI();
+      updateSymbolsDisplay();
+      showToast('Вы вошли как администратор · безлимит');
+      loginUser.blur();
+      loginPass.blur();
+    } else {
+      loginError.textContent = 'Неверный логин или пароль';
+      shakeModal();
+    }
+  });
+
+  document.getElementById('demoHint').addEventListener('click', () => {
+    loginUser.value = ADMIN_USER;
+    loginPass.value = ADMIN_PASS;
+    loginError.textContent = '';
+    loginUser.focus();
+  });
+
+  /* ================= АДМИН UI ================= */
+  const adminBadge = document.getElementById('adminBadge');
+  const logoutBtn  = document.getElementById('logoutBtn');
+
+  function updateAdminUI() {
+    if (isAdmin) {
+      adminBadge.style.display = 'inline-flex';
+      logoutBtn.style.display = 'flex';
+    } else {
+      adminBadge.style.display = 'none';
+      logoutBtn.style.display = 'none';
+    }
+  }
+
+  logoutBtn.addEventListener('click', () => {
+    isAdmin = false;
+    localStorage.removeItem('nn_admin');
+    updateAdminUI();
+    updateSymbolsDisplay();
+    showToast('Вы вышли из аккаунта');
+  });
+
+  /* ================= ТОСТ ================= */
+  const toastEl = document.getElementById('toast');
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+
+  /* ================= КУРСОР ================= */
+  window.addEventListener('pointermove', e => {
+    mouse.x = e.clientX * DPR;
+    mouse.y = e.clientY * DPR;
+    mouse.active = true;
+  }, { passive: true });
+
+  window.addEventListener('pointerleave', () => { mouse.active = false; });
+
+  /* ================= РЕСАЙЗ ================= */
+  let resizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(resize, 140);
+  });
+
+  /* ================= СЕГМЕНТИРОВАННЫЙ КОНТРОЛ ================= */
+  function setupSegmented(segEl, indEl, onChange) {
+    const buttons = Array.from(segEl.querySelectorAll('.seg-btn'));
+    indEl.style.width = 'calc((100% - 10px) / ' + buttons.length + ')';
+
+    function moveTo(index) {
+      indEl.style.transform = 'translateX(' + (index * 100) + '%)';
+    }
+
+    buttons.forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.toggle('active', b === btn));
+        moveTo(i);
+        onChange(btn);
+      });
+    });
+
+    const initial = buttons.findIndex(b => b.classList.contains('active'));
+    moveTo(initial < 0 ? 0 : initial);
+  }
+
+  setupSegmented(
+    document.getElementById('speed-seg'),
+    document.getElementById('speed-ind'),
+    btn => { state.speed = parseFloat(btn.dataset.speed); }
+  );
+
+  setupSegmented(
+    document.getElementById('density-seg'),
+    document.getElementById('density-ind'),
+    btn => {
+      state.density = parseInt(btn.dataset.density, 10);
+      build();
+    }
+  );
+
+  /* ================= RIPPLE ================= */
+  document.querySelectorAll('.btn').forEach(btn => {
+    btn.addEventListener('pointerdown', e => {
+      const rect = btn.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 2.2;
+      const ripple = document.createElement('span');
+      ripple.style.cssText =
+        'position:absolute;pointer-events:none;border-radius:50%;' +
+        'width:' + size + 'px;height:' + size + 'px;' +
+        'left:' + (e.clientX - rect.left - size / 2) + 'px;' +
+        'top:'  + (e.clientY - rect.top  - size / 2) + 'px;' +
+        'background:radial-gradient(circle, rgba(255,255,255,.55) 0%, rgba(255,255,255,0) 70%);' +
+        'transform:scale(0);animation:ripple-anim .75s cubic-bezier(.22,.7,.3,1) forwards;';
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 780);
+    });
+  });
+
+  /* ================= КНОПКИ ДЕЙСТВИЙ ================= */
+  const pauseBtn   = document.getElementById('btn-pause');
+  const pauseLabel = document.getElementById('pause-label');
+  const pauseIcon  = pauseBtn.querySelector('svg');
+
+  pauseBtn.addEventListener('click', () => {
+    if (blocked) return;
+    state.paused = !state.paused;
+
+    if (state.paused) {
+      pauseLabel.textContent = 'Запуск';
+      pauseIcon.innerHTML =
+        '<path d="M7 4.5v15l13-7.5-13-7.5z" fill="currentColor" stroke="none"/>';
+    } else {
+      pauseLabel.textContent = 'Пауза';
+      pauseIcon.innerHTML =
+        '<rect x="6" y="5" width="4.2" height="14" rx="1.4"/>' +
+        '<rect x="13.8" y="5" width="4.2" height="14" rx="1.4"/>';
+    }
+  });
+
+  document.getElementById('btn-pulse').addEventListener('click', () => {
+    if (blocked) return;
+    triggerPulse();
+  });
+
+  /* ================= СТАРТ ================= */
+  resize();
+  updateAdminUI();
+  updateSymbolsDisplay();
+  requestAnimationFrame(loop);
+
+  /* ================= ИНТРО-ЗАСТАВКА ================= */
+  function hideIntro() {
+    const intro = document.getElementById('introOverlay');
+    if (!intro || intro.classList.contains('hidden')) return;
+    intro.classList.add('hidden');
+    // первый импульс — уже после исчезновения заставки
+    setTimeout(triggerPulse, 300);
+  }
+
+  if (document.readyState === 'complete') {
+    setTimeout(hideIntro, 2800);
+  } else {
+    window.addEventListener('load', () => {
+      setTimeout(hideIntro, 2800);
+    });
+  }
+
+  /* Тест-хелпер (можно удалить в продакшене) */
+  window.__testLimit = () => { totalSymbols = SYMBOL_LIMIT; };
+})();
+</script>
+
+</body>
 </html>
