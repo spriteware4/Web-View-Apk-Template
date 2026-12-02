@@ -82,9 +82,13 @@ const tm=a=>{const d=new Date(Date.now()-a);return(d.getDate()===new Date().getD
 let db,P,me=null,isAdmin=false,tab="home",sub=null,q="",flt="Все",pool=[],S={L:[],T:[],B:[]},unsub=[],hb,tk,sel="",all=[],tip=true,favs=[],recent=[],ct="sell",ft="ads";
 
 /* ---------- Локальная база данных (localStorage) ---------- */
+const MEM_STORE={};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return MEM_STORE[k]||null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){MEM_STORE[k]=v}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){delete MEM_STORE[k]}}
 function createLocalDB(){
-  const load=col=>{try{return JSON.parse(localStorage.getItem("na_db_"+col))||{}}catch(e){return{}}};
-  const saveCol=(col,data)=>{try{localStorage.setItem("na_db_"+col,JSON.stringify(data))}catch(e){}};
+  const load=col=>{try{return JSON.parse(lsGet("na_db_"+col))||{}}catch(e){return{}}};
+  const saveCol=(col,data)=>{try{lsSet("na_db_"+col,JSON.stringify(data))}catch(e){}};
   const subs={};
   const notify=col=>{
     if(!subs[col])return;
@@ -130,9 +134,9 @@ function createLocalDB(){
 }
 
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2000)}
-function store(v){try{v?localStorage.setItem("na",JSON.stringify(v)):localStorage.removeItem("na")}catch(e){}}
-function sess(){try{return JSON.parse(localStorage.getItem("na"))}catch(e){return null}}
-function lsave(){try{localStorage.setItem("f_"+me.login,JSON.stringify({f:favs,r:recent}))}catch(e){}}
+function store(v){try{v?lsSet("na",JSON.stringify(v)):lsDel("na")}catch(e){}}
+function sess(){try{return JSON.parse(lsGet("na"))}catch(e){return null}}
+function lsave(){try{lsSet("f_"+me.login,JSON.stringify({f:favs,r:recent}))}catch(e){}}
 let AC;function tone(fs,ds,len,vol){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();const t0=AC.currentTime;ds.forEach(d=>fs.forEach((f,k)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(vol/(k+1),t0+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d+len);o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+len+.1)}))}catch(e){}}
 const bell=()=>tone([1568,2349,3136],[0,.22,.44],1.1,.25),ding=()=>tone([988,1480],[0],.5,.15);
 function svg(p,h){const n=M[p.m][0],f=M[p.m][2],bc=f?"#b9aa98":["#2b2f3a","#4a6fa5","#7a5c8f","#3f6b5a","#c27c6b"][p.m%5];let s=`<svg viewBox="0 0 100 160" height="${h||100}" xmlns="http://www.w3.org/2000/svg">`;
@@ -152,14 +156,14 @@ function logH(x,a){me.h=me.h||[];me.h.unshift({t:Date.now(),x,a});me.h.length=Ma
 function save(){return P.doc(me.login).update({money:me.money,phones:me.phones,h:me.h||[]}).catch(()=>toast("Не удалось сохранить в базу"))}
 function genL(m){if(m==null)m=Math.random()<.15?pick(FL):pick(NF);const c=ri(4),f=fair({m,c});return{id:Date.now()+""+ri(1e6),m,c,price:Math.round(f*rnd(.6,1.4)/500)*500,hint:Math.round(f*rnd(.9,1.1)/500)*500,s:pick(NAMES),city:pick(CITY),ago:ri(20*36e5)}}
 function ok(m){const n=dn(M[m][0]).toLowerCase();return q.toLowerCase().split(/\s+/).filter(Boolean).map(t=>SYN[t]||t).every(t=>n.includes(t))&&(flt==="Все"||(flt==="Флагманы"?M[m][2]:brandOf(M[m][0])===flt))}
-function feed(more){while(pool.length<24)pool.push(genL());if(pool.length>160)pool.splice(0,pool.length-160);const idx=M.map((_,i)=>i).filter(ok);if(!idx.length)return[];let r=pool.filter(l=>ok(l.m)),g=0;if(more)for(let i=0;i<8;i++){const l=genL(pick(idx));pool.push(l);r.push(l)}while(r.length<8&&g++<40){const l=genL(pick(idx));pool.push(l);r.push(l)}return r}
+function feed(more){while(pool.length<12)pool.push(genL());if(pool.length>160)pool.splice(0,pool.length-160);const idx=M.map((_,i)=>i).filter(ok);if(!idx.length)return[];let r=pool.filter(l=>ok(l.m)),g=0;if(more)for(let i=0;i<8;i++){const l=genL(pick(idx));pool.push(l);r.push(l)}while(r.length<8&&g++<40){const l=genL(pick(idx));pool.push(l);r.push(l)}return r}
 const fl=id=>pool.find(l=>l.id===id)||favs.find(l=>l.id===id);
 const isFav=l=>favs.some(f=>f.id===l.id);
 const card=l=>`<div class="cd" onclick="openI('${l.id}')"><div class="im" style="background:hsl(${l.m*47%360} 35% 50% / .22)">${svg(l,150)}</div><div class="cb"><div class="tt"><span>${esc(dn(M[l.m][0]))}</span><span class="hr ${isFav(l)?"on":""}" onclick="event.stopPropagation();fav('${l.id}')">${ic("heart")}</span></div><span class="tg">${C[l.c][0]}</span><div class="pr">${fmt(l.price)}</div><div class="mt">${l.city}<br>${tm(l.ago)}</div><button class="bt s" onclick="event.stopPropagation();buy('${l.id}')">Купить</button></div></div>`;
 const unr=()=>S.T.reduce((a,t)=>a+t.u,0);
 function nav(){const T=[["home","Главная","home"],["fav","Избранное","heart"],["create","Создать","plus"],["chat","Чат","chat"],["prof","Профиль","user"]];return`<div class="nv">${T.map(t=>`<div class="${tab===t[0]?"on":""}" onclick="go('${t[0]}')"><i class="${t[0]==="create"?"nf":""}">${ic(t[2])}${t[0]==="chat"&&unr()?`<em>${unr()}</em>`:""}</i>${t[1]}</div>`).join("")}</div>`}
 function go(t){tab=t;sub=null;render();scrollTo(0,0)}function back(){sub=null;render()}
-function render(){if(isAdmin)return adm();if(!me)return;const A=$("#app");A.innerHTML=sub?subV():({home:homeV,fav:favV,create:createV,chat:chatV,prof:profV})[tab]();$("#nav").innerHTML=sub&&(sub.k==="thread"||sub.k==="item")?"":nav()}
+function render(){try{if(isAdmin)return adm();if(!me)return;const A=$("#app");A.innerHTML=sub?subV():({home:homeV,fav:favV,create:createV,chat:chatV,prof:profV})[tab]();$("#nav").innerHTML=sub&&(sub.k==="thread"||sub.k==="item")?"":nav()}catch(e){$("#app").innerHTML=`<div class="em"><b>Ошибка экрана</b>${esc(e.message)}<button class="bt" onclick="logout()">Сбросить и выйти</button></div>`}}
 function upd(){if(tab==="chat"&&!isAdmin)render();else if(!isAdmin&&!(sub&&(sub.k==="thread"||sub.k==="item")))$("#nav").innerHTML=nav()}
 
 /* ---------- экраны ---------- */
@@ -219,7 +223,7 @@ return`<div class="hd"><span onclick="back()">${ic("back")}</span>Мои тел�
 function find(n){q=n;flt="Все";tab="home";sub=null;render();scrollTo(0,0)}
 
 /* ---------- игра ---------- */
-function startGame(){me=JSON.parse(JSON.stringify(me));me.phones=me.phones||[];tab="home";sub=null;pool=[];S={L:[],T:[],B:[]};me.h=me.h||[];if(!me.v){me.v=2;addM(me.money*9);P.doc(me.login).update({v:2,money:me.money}).catch(()=>{})}try{const d=JSON.parse(localStorage.getItem("f_"+me.login))||{};favs=d.f||[];recent=d.r||[]}catch(e){favs=[];recent=[]}
+function startGame(){clearInterval(hb);clearInterval(tk);me=JSON.parse(JSON.stringify(me));me.phones=me.phones||[];tab="home";sub=null;pool=[];S={L:[],T:[],B:[]};me.h=me.h||[];if(!me.v){me.v=2;addM(me.money*9);P.doc(me.login).update({v:2,money:me.money}).catch(()=>{})}try{const d=JSON.parse(lsGet("f_"+me.login))||{};favs=d.f||[];recent=d.r||[]}catch(e){favs=[];recent=[]}
 const seen=new Set();try{unsub.push(db.collection("gifts").where("to","==",me.login).onSnapshot(qq=>{qq.docs.forEach(async g=>{if(seen.has(g.id))return;seen.add(g.id);const d=g.data();addM(d.money||0);if(d.phone)me.phones.push(d.phone);logH("Подарок от админа",d.money||0);await save();g.ref?g.ref.delete():db.collection("gifts").doc(g.id).delete();toast("🎁 Подарок от админа!");bell();render()})}))}catch(e){}
 const beat=()=>P.doc(me.login).update({seen:Date.now()}).catch(()=>{});beat();hb=setInterval(beat,30000);
 tk=setInterval(()=>S.L.forEach(L=>{const open=S.T.filter(t=>t.L===L&&!t.closed).length,r=L.price/fair(L.p),rate=r<=1?.75:r<=1.2?.5:r<=1.5?.28:.12;if(open<5&&Math.random()<rate)spawn(L)}),4000);render()}
