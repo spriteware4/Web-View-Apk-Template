@@ -80,6 +80,55 @@ const brandOf=n=>/^iPhone/.test(n)?"Apple":/^Galaxy/.test(n)?"Samsung":/^(Xiaomi
 const hm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 const tm=a=>{const d=new Date(Date.now()-a);return(d.getDate()===new Date().getDate()?"Сегодня":"Вчера")+" в "+hm(d)};
 let db,P,me=null,isAdmin=false,tab="home",sub=null,q="",flt="Все",pool=[],S={L:[],T:[],B:[]},unsub=[],hb,tk,sel="",all=[],tip=true,favs=[],recent=[],ct="sell",ft="ads";
+
+/* ---------- Локальная база данных (localStorage) ---------- */
+function createLocalDB(){
+  const load=col=>{try{return JSON.parse(localStorage.getItem("na_db_"+col))||{}}catch(e){return{}}};
+  const saveCol=(col,data)=>{try{localStorage.setItem("na_db_"+col,JSON.stringify(data))}catch(e){}};
+  const subs={};
+  const notify=col=>{
+    if(!subs[col])return;
+    const data=load(col);
+    subs[col].forEach(({filter,cb})=>{
+      let docs=Object.keys(data).map(id=>({id,data:()=>JSON.parse(JSON.stringify(data[id])),ref:{delete:async()=>{const d=load(col);delete d[id];saveCol(col,d);notify(col)}}}));
+      if(filter)docs=docs.filter(doc=>doc.data()[filter.field]===filter.val);
+      cb({docs});
+    });
+  };
+  return{
+    collection(col){
+      return{
+        doc(id){
+          return{
+            async get(){const d=load(col);return d[id]?{exists:true,data:()=>JSON.parse(JSON.stringify(d[id]))}:{exists:false}},
+            async set(obj){const d=load(col);d[id]=JSON.parse(JSON.stringify(obj));saveCol(col,d);notify(col)},
+            async update(obj){const d=load(col);if(d[id]){d[id]=Object.assign({},d[id],JSON.parse(JSON.stringify(obj)));saveCol(col,d);notify(col)}},
+            async delete(){const d=load(col);delete d[id];saveCol(col,d);notify(col)}
+          };
+        },
+        where(field,op,val){
+          return{
+            onSnapshot(cb){
+              subs[col]=subs[col]||[];
+              const entry={filter:{field,val},cb};
+              subs[col].push(entry);
+              notify(col);
+              return()=>{subs[col]=subs[col].filter(x=>x!==entry)};
+            }
+          };
+        },
+        onSnapshot(cb){
+          subs[col]=subs[col]||[];
+          const entry={filter:null,cb};
+          subs[col].push(entry);
+          notify(col);
+          return()=>{subs[col]=subs[col].filter(x=>x!==entry)};
+        }
+      };
+    }
+  };
+}
+
 function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2000)}
 function store(v){try{v?localStorage.setItem("na",JSON.stringify(v)):localStorage.removeItem("na")}catch(e){}}
 function sess(){try{return JSON.parse(localStorage.getItem("na"))}catch(e){return null}}
@@ -117,7 +166,7 @@ function upd(){if(tab==="chat"&&!isAdmin)render();else if(!isAdmin&&!(sub&&(sub.
 function splash(){$("#nav").innerHTML="";$("#app").innerHTML=`<div class="hero"><div></div><div><div class="logo">Недо<span>Авито</span></div><h2 style="margin:26px 0 8px">Добро пожаловать в «Недо Авито»</h2><p style="color:var(--mu);margin:0">Перепродавай телефоны: покупай дёшево, торгуйся с покупателями и продавай дороже.<br><b style="color:var(--tx)">Цель — собрать все флагманы!</b></p></div><div><button class="bt w" onclick="auth(false)">Войти</button><button class="bt ol" onclick="auth(true)">Начать регистрацию</button><p style="font-size:12px;color:var(--mu)">Фан-игра, не настоящий маркетплейс. Деньги и товары ненастоящие.</p></div></div>`}
 function auth(reg){$("#app").innerHTML=`<div class="hd"><span onclick="splash()">${ic("back")}</span>${reg?"Регистрация":"Вход"}</div><div class="pg"><input class="f" id="lg" placeholder="${reg?"Придумай логин (a-z, 0-9, _)":"Логин"}" autocapitalize="none" maxlength="16"><input class="f" id="ps" type="password" placeholder="${reg?"Придумай пароль (от 4 символов)":"Пароль"}"><div class="err" id="er"></div><button class="bt" onclick="doAuth(${reg})">${reg?"Зарегистрироваться":"Войти"}</button></div>`}
 async function doAuth(reg){const l=$("#lg").value.trim().toLowerCase(),p=$("#ps").value,er=$("#er");
-if(!db){er.textContent="База недоступна. Открой игру через Claude.";return}
+if(!db){er.textContent="База недоступна.";return}
 if(l===ADMIN.l&&!reg){if(p===ADMIN.p){store({a:1});return startAdmin()}er.textContent="Неверный пароль";return}
 if(!/^[a-z0-9_]{3,16}$/.test(l)){er.textContent="Логин: 3–16 символов a-z, 0-9, _";return}
 if(p.length<4){er.textContent="Пароль минимум 4 символа";return}
@@ -188,8 +237,9 @@ async function gift(d){const l=$("#al").value.trim().toLowerCase();if(!all.some(
 function giveM(){const a=parseInt($("#am").value);if(!a)return toast("Введи сумму");gift({money:a})}
 function giveP(){gift({phone:{m:+$("#pm").value,c:+$("#pc").value}})}
 (async()=>{$("#app").innerHTML=`<div class="em">Загрузка…</div>`;
-try{db=await claude.use("db");P=db&&db.collection("players")}catch(e){}
-if(!db){$("#app").innerHTML=`<div class="em"><b>Нужна база данных</b>Открой игру через Claude.</div>`;return}
+try{if(typeof claude!=="undefined"&&claude.use)db=await claude.use("db")}catch(e){}
+if(!db)db=createLocalDB();
+P=db.collection("players");
 const s=sess();if(s&&s.a)return startAdmin();
 if(s&&s.l){try{const d=await P.doc(s.l).get();if(d.exists){me=d.data();return startGame()}}catch(e){}}
 splash()})();
