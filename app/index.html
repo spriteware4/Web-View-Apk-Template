@@ -1,230 +1,196 @@
-```html
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Недо Авито</title>
+<html lang="ru"><head><meta charset="utf-8"><title>Недо Авито</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', Arial, sans-serif; }
-  body { background:#f5f5f5; color:#333; }
-  .screen { display:none; max-width:480px; margin:0 auto; padding:20px; }
-  .screen.active { display:block; }
-  h1 { font-size:22px; text-align:center; margin-bottom:8px; }
-  .tagline { text-align:center; color:#666; margin-bottom:22px; font-size:14px; }
-  .btn { display:block; width:100%; padding:14px; margin:10px 0; border:none;
-         border-radius:8px; font-size:16px; background:#28a745; color:#fff; cursor:pointer; }
-  .btn.secondary { background:#ffc107; color:#333; }
-  .btn.danger { background:#dc3545; }
-  input { width:100%; padding:12px; margin:8px 0; border:1px solid #ccc;
-          border-radius:8px; font-size:16px; }
-  .card { background:#fff; border-radius:12px; padding:16px; margin:10px 0;
-          box-shadow:0 2px 6px rgba(0,0,0,0.1); }
-  .chatmsg { background:#e9f5ff; padding:8px 12px; border-radius:8px;
-             margin:6px 0; font-size:15px; }
-  .chatmsg.me { background:#e9ffe9; text-align:right; }
-  .bal { text-align:center; font-size:20px; font-weight:bold; color:#28a745; }
-  .phone { display:flex; justify-content:space-between; align-items:center; }
-  .phone .name { font-weight:bold; }
-</style>
-</head>
-<body>
-
-<!-- МЕНЮ -->
-
-  👋 Добро пожаловать в
-"Недо Авито"
-  Здесь вы будете играть в механику перепродажи телефонов и покупать новые.
-Ваша цель — собрать все флагманы!
-
-  <button class="btn" onclick="show('register')">Начать регистрацию</button>
-  <button class="btn secondary" onclick="show('login')">У меня есть аккаунт</button>
-
-<!-- РЕГИСТРАЦИЯ -->
-
-  Регистрация
-  Придумай логин и пароль
-
-  <input id="regLogin" placeholder="Логин">
-  <input id="regPass" type="password" placeholder="Пароль">
-  <button class="btn" onclick="register()">Создать аккаунт</button>
-  <button class="btn secondary" onclick="show('menu')">Назад</button>
-
-<!-- ВХОД -->
-
-  Вход
-  <input id="logLogin" placeholder="Логин">
-  <input id="logPass" type="password" placeholder="Пароль">
-  <button class="btn" onclick="login()">Войти</button>
-  <button class="btn secondary" onclick="show('menu')">Назад</button>
-
-<!-- ГЛАВНАЯ ИГРОКА -->
-
-  Недо Авито
-  💰 Баланс: 0 ₽
-
-  🏆 Флагманы: 0/5
-
-  <button class="btn" onclick="renderShop(); show('shop')">🛒 Магазин</button>
-  <button class="btn" onclick="renderItems(); show('myitems')">📦 Мои объявления</button>
-  <button class="btn danger" onclick="logout()">Выйти</button>
-
-<!-- МАГАЗИН -->
-
-  📱 Магазин
-
-  <button class="btn secondary" onclick="show('main')">Назад</button>
-
-<!-- МОИ ТОВАРЫ -->
-
-  Мои объявления
-  <button class="btn secondary" onclick="show('main')">Назад</button>
-
-<!-- ЧАТ -->
-
-  Чат
-
-  <button class="btn secondary" onclick="renderItems(); show('myitems')">Назад</button>
-
-<!-- АДМИНКА -->
-
-  🛠 Админ-панель
-
-    Онлайн люди
-    Пока никто не зарегистрирован
-
-  <input id="giveLogin" placeholder="Логин пользователя">
-  <input id="giveAmount" type="number" placeholder="Сумма в ₽">
-  <button class="btn" onclick="giveMoney()">Выдать валюту</button>
-  <button class="btn danger" onclick="logout()">Выйти</button>
-
+:root{--bg:#1f2027;--dk:#12151f;--tx:#fff;--mu:#9aa0ad;--ac:#3ce0d8;--tl:#075c5f;--gd:#756022;--ln:#2e3040;--nv:#2b2d36;--rd:#ff5c6c;--gr:#4ade80;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef1f4;--dk:#fff;--tx:#12151f;--mu:#5c6370;--ac:#00b3aa;--ln:#d9dde3;--nv:#fff}}
+:root[data-theme="light"]{--bg:#eef1f4;--dk:#fff;--tx:#12151f;--mu:#5c6370;--ac:#00b3aa;--ln:#d9dde3;--nv:#fff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#w{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:84px;overflow-x:hidden}
+svg{display:block}.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nv{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--nv);display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:10}
+.nv div{flex:1;text-align:center;font-size:12px;cursor:pointer}.nv i{position:relative;display:block;width:26px;margin:0 auto 3px}.nv .on{font-weight:700}.nv .on i:not(.nf) .ic{fill:currentColor}
+.nv em{position:absolute;top:-4px;right:-12px;background:var(--ac);color:#0a1a1a;font-style:normal;font-size:11px;font-weight:800;border-radius:9px;min-width:18px;padding:0 4px}
+.sb{display:flex;gap:12px;align-items:center;padding:14px 14px 10px}.si{flex:1;display:flex;align-items:center;background:var(--dk);border-radius:8px;padding:0 14px;height:52px}
+.si input{flex:1;min-width:0;background:none;border:0;color:var(--tx);font-size:17px;outline:none;height:100%;padding:0}
+.bn{background:var(--tl);color:#fff;padding:18px 14px;display:flex;gap:12px;align-items:flex-start}.bn a{display:inline-block;margin-top:12px;font-weight:700;border-bottom:3px solid #fff;cursor:pointer}
+.cats{display:flex;gap:14px;overflow-x:auto;padding:4px 14px 14px}.cat{text-align:center;font-size:13px;min-width:70px;cursor:pointer}
+.cat b{display:flex;width:64px;height:64px;border-radius:50%;background:var(--dk);align-items:center;justify-content:center;font-size:28px;margin:0 auto 6px;border:2px solid transparent}.cat.on b{border-color:var(--ac)}
+h3{font-size:22px;margin:14px 14px 12px}
+.gd{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px}
+.cd{background:var(--dk);border-radius:10px;overflow:hidden;cursor:pointer}.im{height:165px;display:flex;align-items:center;justify-content:center}
+.cb{padding:10px 12px 12px}.tt{display:flex;justify-content:space-between;gap:6px;font-size:15px}.hr .ic{width:22px;height:22px}.hr.on .ic{fill:var(--rd);stroke:var(--rd)}
+.tg{display:inline-block;background:var(--ln);border-radius:6px;padding:5px 10px;font-size:14px;margin:8px 0}.pr{font-weight:800;font-size:18px}.mt{color:var(--mu);font-size:13px;margin-top:6px}
+.bt{display:block;width:100%;border:0;border-radius:8px;padding:15px;font-size:16px;font-weight:700;cursor:pointer;margin-top:10px;background:var(--ac);color:#0a1a1a}
+.bt.w{background:#fff;color:#12151f}.bt.ol{background:none;border:2px solid var(--tx);color:var(--tx)}.bt.rd{background:var(--rd);color:#fff}.bt.s{padding:10px;font-size:14px}
+input.f,select.f{width:100%;padding:15px;border:1px solid var(--ln);border-radius:8px;background:var(--dk);color:var(--tx);font-size:16px;margin-top:10px}
+.hd{display:flex;align-items:center;gap:10px;padding:12px 14px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;font-weight:800;font-size:18px}.hd .ic{cursor:pointer}
+.pg{padding:14px}.box{background:var(--dk);border-radius:10px;padding:14px;margin-bottom:12px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:20px 0;border-bottom:2px solid var(--ln);font-size:19px;cursor:pointer}
+.t2{display:flex;gap:8px;padding:10px 14px;background:var(--dk)}.t2 div{padding:14px 22px;border-radius:6px;font-size:17px;cursor:pointer}.t2 .on{background:var(--ac);color:#0a1a1a}
+.em{text-align:center;padding:50px 30px;color:var(--mu)}.em b{display:block;color:var(--tx);font-size:21px;margin:18px 0 12px}
+.th{display:flex;gap:12px;padding:12px 14px;cursor:pointer;align-items:center;border-bottom:1px solid var(--ln)}.th>div{min-width:0;flex:1}.th small{color:var(--mu);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#0a1a1a;flex:none}
+.chat{padding:8px 14px 150px;display:flex;flex-direction:column;gap:8px}.bub{max-width:80%;padding:10px 14px;border-radius:16px;font-size:15px}.bub.b{background:var(--dk);align-self:flex-start}.bub.y{background:var(--ac);color:#0a1a1a;align-self:flex-end}
+.act{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:var(--nv);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:10px}.act .bt{margin:0}
+.hero{min-height:90vh;display:flex;flex-direction:column;justify-content:space-between;padding:60px 22px 30px;text-align:center}
+.logo{font-size:40px;font-weight:900;letter-spacing:-1px}.logo span{color:var(--ac)}
+.err{color:var(--rd);font-size:14px;margin-top:8px;min-height:18px}
+.prof{position:relative;overflow:hidden;padding:20px 14px 4px}.circ{position:absolute;right:-120px;top:-170px;width:430px;height:430px;border-radius:50%;background:var(--ac)}
+.edt{z-index:3;position:absolute;top:10px;right:-4px;width:124px;height:124px;border-radius:50%;background:#12151f;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pf{position:relative}.pf h1{font-size:40px;margin:30px 0 4px}.bnr{border-radius:8px;padding:34px;text-align:center;font-weight:800;font-size:24px;margin-bottom:14px;cursor:pointer;color:#fff}
+.bar{height:8px;background:var(--ln);border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
+.win{background:linear-gradient(90deg,var(--ac),#965eeb);color:#0a1a1a;border-radius:10px;padding:14px;font-weight:800;text-align:center;margin-bottom:12px}
+.chip{display:inline-block;padding:7px 12px;border-radius:16px;background:var(--ln);margin:3px;font-size:13px;cursor:pointer}.chip.on{background:var(--ac);color:#0a1a1a}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gr);margin-right:6px}.dot.off{background:#888}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#fff;color:#12151f;padding:10px 16px;border-radius:20px;z-index:50;display:none;font-size:14px;font-weight:600;max-width:90%}
+.fx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:40;pointer-events:none;background:rgba(0,0,0,.5);animation:fo 1.5s forwards}.fxb{position:relative;text-align:center;color:#fff;animation:pop .6s cubic-bezier(.2,1.6,.4,1)}.fxt{font-size:26px;font-weight:800;margin-top:6px}
+.fx s{position:absolute;left:50%;top:40%;width:9px;height:9px;border-radius:2px;animation:cf 1s ease-out forwards}
+@keyframes pop{from{transform:scale(.2) rotate(-15deg);opacity:0}to{transform:scale(1)}}@keyframes cf{to{transform:rotate(var(--a)) translateY(calc(-2.2*var(--d)));opacity:0}}@keyframes fo{0%,80%{opacity:1}100%{opacity:0}}
+</style></head><body>
+<div id="w"><div id="app"></div></div><div id="nav"></div><div id="toast"></div>
 <script>
-const PHONES = [
-  { name:'Samsung Galaxy S23', price:70000, flag:false },
-  { name:'iPhone 14', price:80000, flag:false },
-  { name:'Xiaomi 13T', price:40000, flag:false },
-  { name:'Google Pixel 8', price:60000, flag:true },
-  { name:'iPhone 15 Pro', price:120000, flag:true },
-  { name:'Samsung S24 Ultra', price:130000, flag:true }
-];
-const BUYERS = ['Алексей','Мария','Дмитрий','Ольга','Сергей','Виктор','Наташа'];
-const ADMIN = { login:'holyht1', pass:'Naza1234' };
+const ADMIN={l:"holyht1",p:"Naza1234"},K=4,MAXM=99999999999,START=150000;
+const RAW="Nokia 105:1500,Redmi 9A:5000,Galaxy A15:9000,iPhone 8:12000,Poco X5:16000,iPhone 11:22000,Pixel 7:28000,iPhone 12:30000,Galaxy S22:35000,iPhone 15 Pro:85000:f,Xiaomi 14 Ultra:95000:f,Pixel 9 Pro:100000:f,Galaxy S24 Ultra:110000:f,iPhone 16 Pro Max:135000:f,Honor 90 Lite:14000,Realme C55:9500,Galaxy A54:24000,iPhone XR:13000,Redmi Note 12:15000,Nothing Phone 2:38000,iPhone 13:40000,Pixel 8:45000,OnePlus 11:50000,iPhone 14:52000,Galaxy S23:55000,Nokia 3310:2500,iPhone 14 Pro:70000:f,Galaxy S23 Ultra:78000:f,OnePlus 12:72000:f,Honor Magic6 Pro:88000:f,iPhone 15 Pro Max:105000:f,Galaxy Z Fold 6:150000:f,Pixel 8 Pro:75000:f,"+
+"iPhone 6s:8000,iPhone 7:9000,iPhone 7 Plus:11000,iPhone 8 Plus:14000,iPhone X:17000,iPhone XS:20000,iPhone XS Max:23000,iPhone 11 Pro:30000,iPhone 11 Pro Max:34000,iPhone SE 2020:16000,iPhone SE 2022:24000,iPhone 12 mini:27000,iPhone 12 Pro:38000,iPhone 12 Pro Max:44000,iPhone 13 mini:36000,iPhone 13 Pro:52000,iPhone 13 Pro Max:62000:f,iPhone 14 Plus:58000,iPhone 14 Pro Max:85000:f,iPhone 15:68000,iPhone 15 Plus:75000,iPhone 16:85000,iPhone 16 Plus:95000,iPhone 16 Pro:115000:f,iPhone 17 Pro Max:160000:f,"+
+"Galaxy A05:6000,Galaxy A25:17000,Galaxy A35:27000,Galaxy A55:36000,Galaxy A73:30000,Galaxy S20 FE:25000,Galaxy S21:32000,Galaxy S21 Ultra:48000,Galaxy S22 Ultra:58000:f,Galaxy S22+:42000,Galaxy S23+:62000,Galaxy S24:70000,Galaxy S24+:82000,Galaxy S25 Ultra:135000:f,Galaxy Z Flip 5:70000,Galaxy Z Flip 6:85000,Galaxy Z Fold 5:125000:f,Galaxy Note 20 Ultra:40000,Galaxy Note 10:20000,Galaxy M14:13000,"+
+"Redmi 12:11000,Redmi Note 13 Pro:28000,Redmi Note 13 Pro+:35000,Poco F5:38000,Poco F6 Pro:52000,Poco X6 Pro:33000,Xiaomi 13:55000,Xiaomi 13T Pro:62000,Xiaomi 14:78000,Xiaomi 15 Ultra:125000:f,Xiaomi 14T Pro:80000,Xiaomi 11 Ultra:40000,Xiaomi Mix Fold 3:130000:f,"+
+"Pixel 6:22000,Pixel 6 Pro:28000,Pixel 7 Pro:38000,Pixel 8a:40000,Pixel 9:62000,Pixel 9 Pro XL:110000:f,Pixel 9 Pro Fold:160000:f,Huawei P40 Pro:25000,Huawei P50 Pro:40000,Huawei Mate 50 Pro:60000,Huawei Mate 60 Pro:95000:f,Huawei Nova 11:28000,Huawei P60 Pro:80000:f,"+
+"Honor X8:12000,Honor 200:35000,Honor Magic5 Pro:68000,Honor Magic V3:140000:f,OnePlus Nord CE 3:20000,OnePlus 10 Pro:38000,OnePlus 12R:45000,OnePlus 13:90000:f,Realme 11:15000,Realme GT 5 Pro:55000,Realme 12 Pro:30000,Oppo Reno 11:32000,Oppo Find X7 Ultra:100000:f,Vivo V30:36000,Vivo X100 Pro:98000:f,Moto G54:14000,Moto Edge 40:33000,Motorola Razr 40 Ultra:60000,Sony Xperia 1 V:85000:f,Sony Xperia 10 V:28000,"+
+"Nothing Phone 1:25000,Nothing Phone 3a:33000,Asus ROG Phone 8:90000:f,Tecno Spark 10:8000,Tecno Camon 30:22000,Infinix Hot 40:9000,Infinix Note 40:17000,ZTE Blade A52:7000,Nokia G21:8000,Nokia 8110:3000,Nokia 1100:1200,Fairphone 5:48000";
+const M=RAW.split(",").map(s=>{const a=s.split(":");return[a[0],+a[1],a[2]?1:0]});
+const FL=[],NF=[];M.forEach((m,i)=>(m[2]?FL:NF).push(i));
+const C=[["Отличное",1],["Хорошее",.88],["Б/у",.75],["Битый",.55]];
+const COL=["#3ce0d8","#97cf26","#965eeb","#ff9f1a","#ff6b81"];
+const NAMES=["Алексей","Мария","Дмитрий","Ольга","Игорь","Света","Тимур","Катя","Рустам","Вика","Адиль","Айгерим","Нурлан","Данияр","Мадина","Ерлан"];
+const CITY=["Алматы","Астана","Шымкент","Караганда","Актобе","Павлодар"];
+const GR=["Ещё продаётся?","Телефон актуален?","Смотрю ваше объявление.","Заинтересовал ваш телефон."];
+const SYN={самсунг:"samsung",айфон:"iphone",сяоми:"xiaomi",ксиаоми:"xiaomi",гугл:"google",хонор:"honor",хуавей:"huawei",нокиа:"nokia",пиксель:"pixel",галакси:"galaxy",ультра:"ultra",про:"pro",макс:"max",плюс:"plus",редми:"redmi",поко:"poco"};
+const BR=["Все","Apple","Samsung","Xiaomi","Google","Huawei","Honor","Nokia","Флагманы"],BI=["📱","🍎","🌌","🟧","🔍","🌸","🛡️","📞","👑"];
+const I={home:'<path d="M4 9l2-5h12l2 5M4 9v11h16V9M4 9h16"/>',heart:'<path d="M12 20S4 14.5 4 9a4 4 0 018-1.500A4 4 0 0120 9c0 5.500-8 11-8 11z"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',chat:'<path d="M4 5h16v11H9l-5 4z"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7z"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',bell:'<path d="M6 17V11a6 6 0 0112 0v6l2 2H4zM10 21h4"/>',go:'<path d="M9 5l7 7-7 7"/>',back:'<path d="M15 5l-7 7 7 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.1"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24">${I[k]}</svg>`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ri=n=>Math.floor(Math.random()*n),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[ri(a.length)];
+const fmt=n=>Math.round(n).toLocaleString("ru-RU")+" тг.";
+const fair=p=>Math.round(M[p.m][1]*K*C[p.c][1]/500)*500;
+const dn=n=>/^Galaxy/.test(n)?"Samsung "+n:/^Pixel/.test(n)?"Google "+n:n;
+const brandOf=n=>/^iPhone/.test(n)?"Apple":/^Galaxy/.test(n)?"Samsung":/^(Xiaomi|Redmi|Poco)/.test(n)?"Xiaomi":/^Pixel/.test(n)?"Google":/^Huawei/.test(n)?"Huawei":/^Honor/.test(n)?"Honor":/^Nokia/.test(n)?"Nokia":"Другие";
+const hm=d=>String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+const tm=a=>{const d=new Date(Date.now()-a);return(d.getDate()===new Date().getDate()?"Сегодня":"Вчера")+" в "+hm(d)};
+let db,P,me=null,isAdmin=false,tab="home",sub=null,q="",flt="Все",pool=[],S={L:[],T:[],B:[]},unsub=[],hb,tk,sel="",all=[],tip=true,favs=[],recent=[],ct="sell",ft="ads";
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",2000)}
+function store(v){try{v?localStorage.setItem("na",JSON.stringify(v)):localStorage.removeItem("na")}catch(e){}}
+function sess(){try{return JSON.parse(localStorage.getItem("na"))}catch(e){return null}}
+function lsave(){try{localStorage.setItem("f_"+me.login,JSON.stringify({f:favs,r:recent}))}catch(e){}}
+let AC;function tone(fs,ds,len,vol){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume&&AC.resume();const t0=AC.currentTime;ds.forEach(d=>fs.forEach((f,k)=>{const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(vol/(k+1),t0+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d+len);o.connect(g);g.connect(AC.destination);o.start(t0+d);o.stop(t0+d+len+.1)}))}catch(e){}}
+const bell=()=>tone([1568,2349,3136],[0,.22,.44],1.1,.25),ding=()=>tone([988,1480],[0],.5,.15);
+function svg(p,h){const n=M[p.m][0],f=M[p.m][2],bc=f?"#b9aa98":["#2b2f3a","#4a6fa5","#7a5c8f","#3f6b5a","#c27c6b"][p.m%5];let s=`<svg viewBox="0 0 100 160" height="${h||100}" xmlns="http://www.w3.org/2000/svg">`;
+const cam=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#111" stroke="#999" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="${r/2.5}" fill="#3a5a8a"/>`;
+if(/^Nokia (105|3310|8110|1100)/.test(n)){s+=`<rect x="20" y="6" width="60" height="148" rx="12" fill="#2b2f3a"/><rect x="28" y="16" width="44" height="30" rx="3" fill="#9ec27a"/>`;for(let r=0;r<4;r++)for(let c=0;c<3;c++)s+=`<rect x="${27+c*16}" y="${70+r*18}" width="13" height="11" rx="4" fill="#667"/>`}
+else{s+=`<rect x="20" y="6" width="60" height="148" rx="11" fill="${bc}"/><rect x="20" y="6" width="60" height="148" rx="11" fill="#fff" opacity=".12"/>`;
+if(/^iPhone/.test(n))s+=`<rect x="25" y="11" width="34" height="34" rx="9" fill="#000" opacity=".3"/>`+cam(34,20,6.5)+cam(50,20,6.5)+cam(42,35,6.5)+`<circle cx="50" cy="100" r="7" fill="#fff" opacity=".35"/>`;
+else if(/^Galaxy/.test(n))s+=cam(33,20,5.5)+cam(33,35,5.5)+cam(33,50,5.5);
+else if(/^Pixel/.test(n))s+=`<rect x="20" y="28" width="60" height="14" fill="#111" opacity=".85"/>`+cam(36,35,5.5)+cam(52,35,5.5);
+else s+=`<rect x="25" y="11" width="36" height="36" rx="18" fill="#000" opacity=".3"/>`+cam(43,29,11)+`<circle cx="68" cy="20" r="4" fill="#fff" opacity=".7"/>`;
+if(/Fold|Mix Fold|Magic V/.test(n))s+=`<line x1="50" y1="6" x2="50" y2="154" stroke="#000" opacity=".35"/>`;if(/Flip|Razr/.test(n))s+=`<line x1="20" y1="80" x2="80" y2="80" stroke="#000" opacity=".35"/>`}
+if(p.c===3)s+=`<path d="M62 8L52 40L66 62L48 96L60 130M52 40L30 52M66 62L78 70" stroke="#fff" stroke-width="1.5" fill="none" opacity=".85"/>`;
+if(p.c===2)s+=`<path d="M30 100L55 125" stroke="#fff" stroke-width="1" opacity=".4"/>`;return s+"</svg>"}
+function fx(t,p){bell();const d=document.createElement("div");d.className="fx";let c="";for(let i=0;i<16;i++)c+=`<s style="--a:${i*22.5}deg;--d:${60+ri(60)}px;background:${COL[i%5]}"></s>`;d.innerHTML=`<div class="fxb">${svg(p,120)}<div class="fxt">${t}</div>${c}</div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),1500)}
+function addM(x){me.money=Math.max(0,Math.min(MAXM,me.money+x))}
+function logH(x,a){me.h=me.h||[];me.h.unshift({t:Date.now(),x,a});me.h.length=Math.min(me.h.length,40)}
+function save(){return P.doc(me.login).update({money:me.money,phones:me.phones,h:me.h||[]}).catch(()=>toast("Не удалось сохранить в базу"))}
+function genL(m){if(m==null)m=Math.random()<.15?pick(FL):pick(NF);const c=ri(4),f=fair({m,c});return{id:Date.now()+""+ri(1e6),m,c,price:Math.round(f*rnd(.6,1.4)/500)*500,hint:Math.round(f*rnd(.9,1.1)/500)*500,s:pick(NAMES),city:pick(CITY),ago:ri(20*36e5)}}
+function ok(m){const n=dn(M[m][0]).toLowerCase();return q.toLowerCase().split(/\s+/).filter(Boolean).map(t=>SYN[t]||t).every(t=>n.includes(t))&&(flt==="Все"||(flt==="Флагманы"?M[m][2]:brandOf(M[m][0])===flt))}
+function feed(more){while(pool.length<24)pool.push(genL());if(pool.length>160)pool.splice(0,pool.length-160);const idx=M.map((_,i)=>i).filter(ok);if(!idx.length)return[];let r=pool.filter(l=>ok(l.m)),g=0;if(more)for(let i=0;i<8;i++){const l=genL(pick(idx));pool.push(l);r.push(l)}while(r.length<8&&g++<40){const l=genL(pick(idx));pool.push(l);r.push(l)}return r}
+const fl=id=>pool.find(l=>l.id===id)||favs.find(l=>l.id===id);
+const isFav=l=>favs.some(f=>f.id===l.id);
+const card=l=>`<div class="cd" onclick="openI('${l.id}')"><div class="im" style="background:hsl(${l.m*47%360} 35% 50% / .22)">${svg(l,150)}</div><div class="cb"><div class="tt"><span>${esc(dn(M[l.m][0]))}</span><span class="hr ${isFav(l)?"on":""}" onclick="event.stopPropagation();fav('${l.id}')">${ic("heart")}</span></div><span class="tg">${C[l.c][0]}</span><div class="pr">${fmt(l.price)}</div><div class="mt">${l.city}<br>${tm(l.ago)}</div><button class="bt s" onclick="event.stopPropagation();buy('${l.id}')">Купить</button></div></div>`;
+const unr=()=>S.T.reduce((a,t)=>a+t.u,0);
+function nav(){const T=[["home","Главная","home"],["fav","Избранное","heart"],["create","Создать","plus"],["chat","Чат","chat"],["prof","Профиль","user"]];return`<div class="nv">${T.map(t=>`<div class="${tab===t[0]?"on":""}" onclick="go('${t[0]}')"><i class="${t[0]==="create"?"nf":""}">${ic(t[2])}${t[0]==="chat"&&unr()?`<em>${unr()}</em>`:""}</i>${t[1]}</div>`).join("")}</div>`}
+function go(t){tab=t;sub=null;render();scrollTo(0,0)}function back(){sub=null;render()}
+function render(){if(isAdmin)return adm();if(!me)return;const A=$("#app");A.innerHTML=sub?subV():({home:homeV,fav:favV,create:createV,chat:chatV,prof:profV})[tab]();$("#nav").innerHTML=sub&&(sub.k==="thread"||sub.k==="item")?"":nav()}
+function upd(){if(tab==="chat"&&!isAdmin)render();else if(!isAdmin&&!(sub&&(sub.k==="thread"||sub.k==="item")))$("#nav").innerHTML=nav()}
 
-let users = JSON.parse(localStorage.getItem('nedo_users')||'{}');
-let myItems = JSON.parse(localStorage.getItem('nedo_items')||'[]');
-let currentUser = null;
+/* ---------- экраны ---------- */
+function splash(){$("#nav").innerHTML="";$("#app").innerHTML=`<div class="hero"><div></div><div><div class="logo">Недо<span>Авито</span></div><h2 style="margin:26px 0 8px">Добро пожаловать в «Недо Авито»</h2><p style="color:var(--mu);margin:0">Перепродавай телефоны: покупай дёшево, торгуйся с покупателями и продавай дороже.<br><b style="color:var(--tx)">Цель — собрать все флагманы!</b></p></div><div><button class="bt w" onclick="auth(false)">Войти</button><button class="bt ol" onclick="auth(true)">Начать регистрацию</button><p style="font-size:12px;color:var(--mu)">Фан-игра, не настоящий маркетплейс. Деньги и товары ненастоящие.</p></div></div>`}
+function auth(reg){$("#app").innerHTML=`<div class="hd"><span onclick="splash()">${ic("back")}</span>${reg?"Регистрация":"Вход"}</div><div class="pg"><input class="f" id="lg" placeholder="${reg?"Придумай логин (a-z, 0-9, _)":"Логин"}" autocapitalize="none" maxlength="16"><input class="f" id="ps" type="password" placeholder="${reg?"Придумай пароль (от 4 символов)":"Пароль"}"><div class="err" id="er"></div><button class="bt" onclick="doAuth(${reg})">${reg?"Зарегистрироваться":"Войти"}</button></div>`}
+async function doAuth(reg){const l=$("#lg").value.trim().toLowerCase(),p=$("#ps").value,er=$("#er");
+if(!db){er.textContent="База недоступна. Открой игру через Claude.";return}
+if(l===ADMIN.l&&!reg){if(p===ADMIN.p){store({a:1});return startAdmin()}er.textContent="Неверный пароль";return}
+if(!/^[a-z0-9_]{3,16}$/.test(l)){er.textContent="Логин: 3–16 символов a-z, 0-9, _";return}
+if(p.length<4){er.textContent="Пароль минимум 4 символа";return}
+const hs=x=>{let a=5381;for(const c of x)a=((a<<5)+a+c.charCodeAt(0))>>>0;return a.toString(36)};
+try{const d=await P.doc(l).get();
+if(reg){if(d.exists||l===ADMIN.l){er.textContent="Логин занят";return}me={login:l,ph:hs(l+p),money:START,phones:[],h:[],v:2,seen:Date.now()};await P.doc(l).set(me)}
+else{if(!d.exists||d.data().ph!==hs(l+p)){er.textContent="Неверный логин или пароль";return}me=d.data()}
+store({l});startGame()}catch(e){er.textContent="Ошибка сети, попробуй ещё раз"}}
+function homeV(){return`<div class="sb"><div class="si"><input id="qi" placeholder="Что ищете?" value="${esc(q)}" oninput="q=this.value;feedR()" onkeydown="if(event.key==='Enter'){addRecent();this.blur()}"><span onclick="addRecent()">${ic("search")}</span></div><span onclick="toast(unr()?'Новых сообщений: '+unr():'Новых уведомлений нет')">${ic("bell")}</span></div>
+${tip?`<div class="bn"><div style="font-size:34px">🏆</div><div style="flex:1;font-size:18px">Цель: собрать все флагманы!<br><a onclick="sub={k:'inv'};render()">Подробнее</a></div><span onclick="tip=false;render()">${ic("x")}</span></div>`:""}
+<h3>Категории</h3><div class="cats">${BR.map((b,i)=>`<div class="cat ${flt===b?"on":""}" onclick="flt='${b}';render()"><b>${BI[i]}</b>${b}</div>`).join("")}</div><div id="feed">${feedH()}</div>`}
+function feedH(more){const r=feed(more);return`<h3>${q||flt!=="Все"?"Результаты поиска":"Рекомендованное вам"}</h3>`+(r.length?`<div class="gd">${r.map(card).join("")}</div><div style="padding:14px"><button class="bt ol" onclick="moreF()">Показать ещё</button></div>`:`<div class="em"><b>Ничего не найдено</b>Попробуй другое название, например «iPhone 15» или «Самсунг ультра».</div>`)}
+function feedR(){$("#feed").innerHTML=feedH()}function moreF(){$("#feed").innerHTML=feedH(true)}
+function addRecent(){const t=q.trim();if(t){recent=[t,...recent.filter(x=>x!==t)].slice(0,12);lsave()}}
+function fav(id){const l=fl(id);if(!l)return;favs=isFav(l)?favs.filter(f=>f.id!==id):[l,...favs];lsave();if(sub)render();else if(tab==="home")feedR();else render()}
+function favV(){return`<div class="hd" style="font-size:32px;padding-top:30px">Избранное</div><div class="t2"><div class="${ft==="ads"?"on":""}" onclick="ft='ads';render()">Объявления</div><div class="${ft==="q"?"on":""}" onclick="ft='q';render()">Поиски</div></div>`+
+(ft==="ads"?(favs.length?`<div class="gd" style="margin-top:14px">${favs.map(card).join("")}</div>`:`<div class="em"><div style="font-size:64px">💗</div><b>Избранное всегда под рукой</b>Нажимай на сердечко на объявлении, чтобы сохранить его.</div>`):(recent.length?recent.map(t=>`<div class="row" style="padding:16px 14px" onclick="q='${esc(t).replace(/'/g,"")}';flt='Все';go('home')">${esc(t)}${ic("go")}</div>`).join(""):`<div class="em"><b>Поисков пока нет</b>Поищи что-нибудь на главной.</div>`))}
+function itemV(){const l=fl(sub.id);if(!l)return`<div class="hd"><span onclick="back()">${ic("back")}</span>Объявление</div><div class="em">Объявление уже неактуально</div>`;const f=fair(l);
+return`<div class="hd"><span onclick="back()">${ic("back")}</span><span style="flex:1"></span><span class="hr ${isFav(l)?"on":""}" onclick="fav('${l.id}')">${ic("heart")}</span></div><div class="im" style="height:300px;background:hsl(${l.m*47%360} 35% 50% / .22)">${svg(l,270)}</div><div class="pg"><div style="font-size:30px;font-weight:800">${fmt(l.price)}</div><h2 style="margin:6px 0">${esc(dn(M[l.m][0]))}</h2><span class="tg">${C[l.c][0]}</span>${M[l.m][2]?' <span class="tg" style="background:var(--ac);color:#0a1a1a">Флагман</span>':""}<div class="mt">${l.city} · ${tm(l.ago)}</div><div class="box" style="margin-top:14px"><b>Оценка рынка:</b> ≈ ${fmt(l.hint)}<div class="mt">Продавец: ${esc(l.s)}</div></div><div class="mt">Баланс: ${fmt(me.money)}</div></div><div class="act"><div style="flex:1"><div class="mt" style="margin:0">Цена</div><b style="font-size:20px">${fmt(l.price)}</b></div><button class="bt" style="flex:1.2" onclick="buy('${l.id}')">Купить</button></div>`}
+function openI(id){sub={k:"item",id};render();scrollTo(0,0)}
+function buy(id){try{buy2(id)}catch(e){toast("Ошибка покупки: "+e.message)}}
+function buy2(id){const l=fl(id);if(!l)return toast("Объявление уже неактуально");if(me.money<l.price)return toast("Не хватает "+fmt(l.price-me.money));addM(-l.price);me.phones.push({m:l.m,c:l.c});logH("Покупка: "+dn(M[l.m][0]),-l.price);pool=pool.filter(x=>x.id!==id);favs=favs.filter(x=>x.id!==id);lsave();S.B.unshift({n:l.s,col:pick(COL),m:l.m,t:Date.now()});save();sub=null;render();fx("Куплено!",l)}
+function createV(){const free=me.phones.filter(p=>!S.L.some(L=>L.p===p));return`<div class="hd" style="font-size:28px;padding-top:26px">Опубликовать</div><div class="pg">`+(S.L.length?`<h3 style="margin:0 0 8px">Активные объявления</h3>${S.L.map(L=>`<div class="box" style="display:flex;gap:12px;align-items:center">${svg(L.p,60)}<div style="flex:1"><b>${esc(dn(M[L.p.m][0]))}</b><div class="mt">${fmt(L.price)}</div></div><button class="bt s" style="width:auto;margin:0" onclick="unlist('${L.id}')">Снять</button></div>`).join("")}`:"")+
+`<h3 style="margin:10px 0 8px">Выбери телефон</h3>`+(free.length?free.map(p=>`<div class="box" style="display:flex;gap:12px;align-items:center">${svg(p,60)}<div style="flex:1"><b>${esc(dn(M[p.m][0]))}</b><div class="mt">${C[p.c][0]}</div></div><button class="bt s" style="width:auto;margin:0" onclick="sub={k:'pub',i:${me.phones.indexOf(p)}};render()">Выставить</button></div>`).join(""):`<div class="em" style="padding:20px"><b>Нет телефонов</b>Купи что-нибудь на главной.</div>`)+`</div>`}
+function pubV(){const p=me.phones[sub.i];if(!p)return createV();return`<div class="hd"><span onclick="back()">${ic("back")}</span>Новое объявление</div><div class="pg"><div class="im" style="height:200px;background:hsl(${p.m*47%360} 35% 50% / .22);border-radius:10px">${svg(p,180)}</div><h2>${esc(dn(M[p.m][0]))}</h2><div class="mt">${C[p.c][0]} · цена на рынке ≈ ${fmt(fair(p))}</div><input class="f" id="pp" type="number" inputmode="numeric" placeholder="Ваша цена, тг." value="${fair(p)}"><button class="bt" onclick="pubDo()">Опубликовать</button></div>`}
+function pubDo(){const p=me.phones[sub.i],v=Math.round(+$("#pp").value);if(!p||!(v>0))return toast("Введи цену");const L={id:"L"+Date.now(),p,price:Math.min(v,MAXM)};S.L.push(L);setTimeout(()=>spawn(L),1000);sub=null;tab="chat";ct="sell";render();toast("Объявление опубликовано")}
+function unlist(id){S.L=S.L.filter(L=>L.id!==id);S.T=S.T.filter(t=>t.L.id!==id);render()}
+function chatV(){let b;if(ct==="sell")b=S.T.length?S.T.map(t=>`<div class="th" onclick="openT('${t.id}')"><div class="av" style="background:${t.col}">${t.n[0]}</div><div><b>${esc(t.n)}</b> <small style="display:inline">· ${esc(dn(M[t.L.p.m][0]))}</small><small>${t.closed?"Чат завершён · ":""}${esc(t.log.length?t.log[t.log.length-1].t:"…")}</small></div><div style="text-align:right;flex:none;min-width:48px"><small>${hm(new Date(t.t))}</small>${t.u?`<span class="chip on" style="margin:4px 0 0">${t.u}</span>`:""}</div></div>`).join(""):empty("Сообщений пока нет","Как только вы получите сообщение, оно появится здесь. Начните с публикации объявления.");
+else b=S.B.length?S.B.map(t=>`<div class="th"><div class="av" style="background:${t.col}">${t.n[0]}</div><div><b>${esc(t.n)}</b><small>Спасибо за покупку! ${esc(dn(M[t.m][0]))} ваш.</small></div><small style="flex:none">${hm(new Date(t.t))}</small></div>`).join(""):empty("Сообщений пока нет","Здесь будут переписки с продавцами.");
+return`<div class="hd" style="font-size:32px;padding-top:30px">Чат</div><div class="t2"><div class="${ct==="buy"?"on":""}" onclick="ct='buy';render()">Покупаю</div><div class="${ct==="sell"?"on":""}" onclick="ct='sell';render()">Продаю</div></div>${b}`}
+const empty=(a,b)=>`<div class="em"><svg width="150" height="130" viewBox="0 0 150 130"><rect x="45" y="30" width="95" height="70" rx="30" fill="#3b7bff"/><rect x="5" y="5" width="75" height="65" rx="28" fill="#cfdcff"/><circle cx="32" cy="35" r="6" fill="#06353a"/><path d="M28 50q12 10 24 0" stroke="#06353a" stroke-width="4" fill="none"/></svg><b>${a}</b>${b}</div>`;
+function openT(id){const t=S.T.find(x=>x.id===id);if(!t)return;t.u=0;sub={k:"thread",id};render();scrollTo(0,document.body.scrollHeight)}
+function threadV(){const t=S.T.find(x=>x.id===sub.id);if(!t)return chatV();return`<div class="hd"><span onclick="back()">${ic("back")}</span><div class="av" style="background:${t.col};width:36px;height:36px">${t.n[0]}</div><div style="flex:1;line-height:1.1">${esc(t.n)}<div class="mt" style="margin:0;font-weight:400">${esc(dn(M[t.L.p.m][0]))} · ${fmt(t.L.price)}</div></div></div><div class="chat">${t.log.map(m=>`<div class="bub ${m.w}">${esc(m.t)}</div>`).join("")}</div><div class="act">${t.offer?`<button class="bt" onclick="ans('${t.id}',true)">Да</button><button class="bt rd" onclick="ans('${t.id}',false)">Нет</button>`:`<div style="color:var(--mu);padding:12px 0">${t.closed?"Чат завершён":"Покупатель печатает…"}</div>`}</div>`}
+function spawn(L){if(!S.L.includes(L))return;const th={id:"t"+Date.now()+ri(999),L,n:pick(NAMES),col:pick(COL),log:[],offer:0,r:0,u:0,closed:false,t:Date.now()};S.T.unshift(th);const f=fair(L.p),base=Math.min(L.price,f*1.3);th.cur=Math.random()<.12?L.price:Math.round(base*rnd(.6,1)/500)*500;say(th,900,"Здравствуйте! "+pick(GR));say(th,2500,`Отдадите за ${fmt(th.cur)}?`,1)}
+function say(th,ms,t,offer,end){setTimeout(()=>{if(!S.L.includes(th.L)||!S.T.includes(th))return;th.log.push({w:"b",t});th.t=Date.now();if(offer)th.offer=th.cur;if(end)th.closed=true;if(!(sub&&sub.k==="thread"&&sub.id===th.id))th.u++;ding();upd();if(sub&&sub.k==="thread"&&sub.id===th.id){render();scrollTo(0,document.body.scrollHeight)}},ms)}
+function ans(id,y){const th=S.T.find(x=>x.id===id);if(!th||!th.offer)return;th.log.push({w:"y",t:y?"Да, договорились!":"Нет"});th.offer=0;
+if(y){const L=th.L,i=me.phones.indexOf(L.p);if(i<0)return;const g=th.cur,p=L.p;me.phones.splice(i,1);addM(g);logH("Продажа: "+dn(M[p.m][0]),g);save();S.L=S.L.filter(x=>x!==L);S.T=S.T.filter(t=>t.L!==L);sub=null;tab="chat";render();fx("Продано! +"+fmt(g),p);return}
+const L=th.L;if(th.r<2&&th.cur<L.price&&Math.random()<.7){th.r++;th.cur=Math.round(Math.min(L.price,th.cur*rnd(1.08,1.3))/500)*500;say(th,1200,pick(["Ладно, а за "+fmt(th.cur)+"?","Тогда хотя бы "+fmt(th.cur)+"?","Могу добавить, "+fmt(th.cur)+" устроит?"]),1)}
+else say(th,1200,pick(["Дорого, пойду искать дальше","Тогда не буду, удачи!","Ок, спасибо"]),0,1);render();scrollTo(0,document.body.scrollHeight)}
+function profV(){const have=new Set(me.phones.filter(p=>M[p.m][2]).map(p=>p.m)).size;const id=String(parseInt(me.ph||"1",36)).replace(/\D/g,"").padEnd(10,"7").slice(0,10);
+return`<div class="prof"><div class="circ"></div><div class="edt" onclick="logout()">ВЫЙТИ</div><div class="pf"><svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="52" fill="#33353f"/><circle cx="52" cy="46" r="22" fill="#c8c8cc"/><path d="M14 90q38-30 76 0a52 52 0 01-76 0z" fill="#9a9aa0"/></svg><h1>Привет, ${esc(me.login)}!</h1><div class="mt" style="margin:0 0 22px">ID: ${id}</div><div style="color:var(--mu);font-size:18px;display:flex;justify-content:space-between;align-items:center"><div>Ваш кошелёк: ${fmt(me.money)}<br>Бонусный счёт: 0,00 бон.</div><span onclick="toast('Максимум на кошельке: ${MAXM.toLocaleString("ru-RU")} тг.')">${ic("info")}</span></div></div></div>
+<div class="pg"><div class="bnr" style="background:var(--gd)" onclick="go('create')">Опубликовать</div><div class="bnr" style="background:var(--tl)" onclick="sub={k:'inv'};render()">Мои флагманы: ${have}/${FL.length}</div>
+<h3 style="margin:24px 0 0">Чат</h3><div class="row" onclick="go('chat')">Недавние ${ic("go")}</div><div class="row" onclick="sub={k:'inv'};render()">Мои телефоны (${me.phones.length}) ${ic("go")}</div>
+<h3 style="margin:24px 0 0">Платежи</h3><div class="row" onclick="sub={k:'wal'};render()">Ваш кошелёк ${ic("go")}</div><div class="row" onclick="sub={k:'his'};render()">История платежей ${ic("go")}</div><div class="row" style="color:var(--rd)" onclick="logout()">Выйти из аккаунта</div></div>`}
+function subV(){const k=sub.k;if(k==="item")return itemV();if(k==="pub")return pubV();if(k==="thread")return threadV();
+if(k==="wal")return`<div class="hd"><span onclick="back()">${ic("back")}</span>Кошелёк</div><div class="pg"><div class="box"><div class="mt">Баланс</div><div style="font-size:32px;font-weight:800">${fmt(me.money)}</div><div class="mt">Максимум: ${MAXM.toLocaleString("ru-RU")} тг.</div></div></div>`;
+if(k==="his")return`<div class="hd"><span onclick="back()">${ic("back")}</span>История платежей</div><div>${(me.h||[]).map(x=>`<div class="th"><div><b>${esc(x.x)}</b><small>${new Date(x.t).toLocaleString("ru-RU")}</small></div><b style="color:${x.a<0?"var(--rd)":"var(--gr)"}">${x.a<0?"":"+"}${fmt(x.a)}</b></div>`).join("")||`<div class="em"><b>Платежей пока нет</b></div>`}</div>`;
+const have=new Set(me.phones.filter(p=>M[p.m][2]).map(p=>p.m)),miss=FL.filter(i=>!have.has(i));
+return`<div class="hd"><span onclick="back()">${ic("back")}</span>Мои телефоны</div><div class="pg">${!miss.length?`<div class="win">🏆 Ты собрал все флагманы! Победа!</div>`:""}<b>Флагманы: ${have.size}/${FL.length}</b><div class="bar"><i style="width:${have.size/FL.length*100}%"></i></div>${miss.length?`<div class="mt">Осталось найти (нажми, чтобы искать):</div><div>${miss.map(i=>`<span class="chip" onclick="find('${esc(dn(M[i][0]))}')">${esc(dn(M[i][0]))}</span>`).join("")}</div>`:""}<h3 style="margin:18px 0 8px">Все телефоны (${me.phones.length})</h3><div class="gd" style="padding:0">${me.phones.map(p=>`<div class="cd" style="cursor:default"><div class="im" style="height:130px;background:hsl(${p.m*47%360} 35% 50% / .22)">${svg(p,115)}</div><div class="cb"><b>${esc(dn(M[p.m][0]))}</b><div class="mt">${C[p.c][0]}</div></div></div>`).join("")||'<div class="mt">Пусто. Купи что-нибудь на главной.</div>'}</div></div>`}
+function find(n){q=n;flt="Все";tab="home";sub=null;render();scrollTo(0,0)}
 
-function show(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-function save(){ localStorage.setItem('nedo_users', JSON.stringify(users)); }
-function saveItems(){ localStorage.setItem('nedo_items', JSON.stringify(myItems)); }
-
-function register(){
-  const l=document.getElementById('regLogin').value.trim();
-  const p=document.getElementById('regPass').value;
-  if(!l||!p){alert('Заполни логин и пароль');return;}
-  if(users[l]){alert('Такой логин уже есть');return;}
-  users[l]={pass:p,money:100000,flags:[]};
-  save(); currentUser=l; enterMain();
-}
-function login(){
-  const l=document.getElementById('logLogin').value.trim();
-  const p=document.getElementById('logPass').value;
-  if(l===ADMIN.login&&p===ADMIN.pass){show('admin');renderUsers();return;}
-  if(users[l]&&users[l].pass===p){currentUser=l;enterMain();return;}
-  alert('Неверный логин или пароль');
-}
-function enterMain(){
-  document.getElementById('balance').textContent=users[currentUser].money;
-  document.getElementById('flags').textContent=users[currentUser].flags.length+'/5';
-  show('main');
-}
-function logout(){currentUser=null;show('menu');}
-
-function renderShop(){
-  document.getElementById('shopList').innerHTML=PHONES.map((p,i)=>`
-    ${p.name}
-
-    ${p.price} ₽ ${p.flag?'🏆':''}
-
-    <button class="btn" onclick="buyPhone(${i})" style="width:auto;margin:0;padding:8px 16px">Купить</button>
-`).join('');
-}
-function buyPhone(i){
-  const u=users[currentUser], p=PHONES[i];
-  if(u.money<p.price){alert('Не хватает денег');return;}
-  u.money-=p.price;
-  myItems.push({name:p.name,price:p.price,flag:p.flag,buyer:null});
-  save(); saveItems();
-  document.getElementById('balance').textContent=u.money;
-  scheduleBuyer(myItems.length-1);
-  alert('Куплено! Скоро напишут покупатели.');
-}
-
-function scheduleBuyer(idx){
-  setTimeout(()=>{
-    const buyer=BUYERS[Math.floor(Math.random()*BUYERS.length)];
-    const offer=Math.floor(myItems[idx].price(0.5+Math.random()0.4));
-    myItems[idx].buyer={name:buyer,offer,stage:0};
-    saveItems();
-    if(currentUser){alert(buyer+' предлагает '+offer+' ₽ за '+myItems[idx].name+'!');}
-  },8000+Math.random()*20000);
-}
-function renderItems(){
-  document.getElementById('itemList').innerHTML=myItems.map((it,i)=>`
-
-      ${it.name} ${it.flag?'🏆':''} — куплено за ${it.price} ₽
-
-      ${it.buyer?💬 ${it.buyer.name} предлагает <b>${it.buyer.offer}</b> ₽:'⏳ Ждём покупателей...'}
-      ${it.buyer?<button class="btn" onclick="openChat(${i})" style="margin-top:8px">Открыть чат</button>:''}
-
-`).join('');
-}
-function openChat(i){
-  const it=myItems[i];
-  document.getElementById('chatTitle').textContent='Чат с '+it.buyer.name;
-  const log=document.getElementById('chatLog');
-  log.innerHTML=`${it.buyer.name}: Здравствуйте! Торг уместен?
-
-    Вы: показывайте цену
-
-    ${it.buyer.name}: Возьму за ${it.buyer.offer} ₽?
-`;
-  document.getElementById('chatActions').innerHTML=`
-    <button class="btn" onclick="accept(${i})">✅ Принять</button>
-    <button class="btn secondary" onclick="decline(${i})">❌ Отклонить</button>`;
-  show('chat');
-}
-function accept(i){
-  const u=users[currentUser];
-  u.money+=myItems[i].buyer.offer;
-  const flags=PHONES.find(p=>p.name===myItems[i].name);
-  if(flags&&flags.flag&&!u.flags.includes(flags.name))u.flags.push(flags.name);
-  save();
-  myItems.splice(i,1); saveItems();
-  document.getElementById('balance').textContent=u.money;
-  enterMain(); renderItems();
-}
-function decline(i){
-  myItems[i].buyer.offer+=5000;
-  saveItems(); openChat(i);
-}
-function renderUsers(){
-  const list=Object.keys(users);
-  document.getElementById('userList').innerHTML=list.length
-    ?list.map(u=>`✅ ${u} — ${users[u].money} ₽
-`).join('')
-    :'Пока никто не зарегистрирован';
-}
-function giveMoney(){
-  const l=document.getElementById('giveLogin').value.trim();
-  const amt=parseInt(document.getElementById('giveAmount').value);
-  if(users[l]&&!isNaN(amt)){users[l].money+=amt;save();renderUsers();alert('Выдано!');}
-  else alert('Пользователь не найден');
-}
-</script>
-</body>
-</html>
-```
+/* ---------- игра ---------- */
+function startGame(){me=JSON.parse(JSON.stringify(me));me.phones=me.phones||[];tab="home";sub=null;pool=[];S={L:[],T:[],B:[]};me.h=me.h||[];if(!me.v){me.v=2;addM(me.money*9);P.doc(me.login).update({v:2,money:me.money}).catch(()=>{})}try{const d=JSON.parse(localStorage.getItem("f_"+me.login))||{};favs=d.f||[];recent=d.r||[]}catch(e){favs=[];recent=[]}
+const seen=new Set();try{unsub.push(db.collection("gifts").where("to","==",me.login).onSnapshot(qq=>{qq.docs.forEach(async g=>{if(seen.has(g.id))return;seen.add(g.id);const d=g.data();addM(d.money||0);if(d.phone)me.phones.push(d.phone);logH("Подарок от админа",d.money||0);await save();g.ref?g.ref.delete():db.collection("gifts").doc(g.id).delete();toast("🎁 Подарок от админа!");bell();render()})}))}catch(e){}
+const beat=()=>P.doc(me.login).update({seen:Date.now()}).catch(()=>{});beat();hb=setInterval(beat,30000);
+tk=setInterval(()=>S.L.forEach(L=>{const open=S.T.filter(t=>t.L===L&&!t.closed).length,r=L.price/fair(L.p),rate=r<=1?.75:r<=1.2?.5:r<=1.5?.28:.12;if(open<5&&Math.random()<rate)spawn(L)}),4000);render()}
+function logout(){unsub.forEach(u=>{try{u()}catch(e){}});unsub=[];clearInterval(hb);clearInterval(tk);store(null);me=null;isAdmin=false;splash()}
+function startAdmin(){isAdmin=true;tab="adm";unsub.push(P.onSnapshot(qq=>{all=qq.docs.map(d=>d.data());if(!document.activeElement.matches("input,select"))adm()}));adm()}
+function adm(){const now=Date.now(),on=all.filter(p=>now-p.seen<70000);let b="";
+if(tab==="adm")b=`<div class="pg"><div class="box"><h3 style="margin:0 0 8px">Онлайн: ${on.length}</h3>${on.map(p=>`<span class="chip ${sel===p.login?"on":""}" onclick="sel='${p.login}';adm()"><span class="dot"></span>${esc(p.login)}</span>`).join("")||"<span class='mt'>Никого нет</span>"}</div>
+<div class="box"><h3 style="margin:0 0 8px">Выдача</h3><input class="f" id="al" placeholder="Логин игрока" value="${esc(sel)}" autocapitalize="none"><input class="f" id="am" type="number" placeholder="Сумма валюты (можно со знаком минус)"><button class="bt" onclick="giveM()">Выдать валюту</button>
+<select class="f" id="pm">${M.map((m,i)=>`<option value="${i}">${m[2]?"⭐ ":""}${esc(dn(m[0]))}</option>`).join("")}</select><select class="f" id="pc">${C.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("")}</select><button class="bt" onclick="giveP()">Выдать телефон</button></div>
+<div class="box"><h3 style="margin:0 0 8px">Все игроки (${all.length})</h3>${all.map(p=>`<div style="padding:6px 0" onclick="sel='${p.login}';adm()"><span class="dot ${now-p.seen<70000?"":"off"}"></span><b>${esc(p.login)}</b> · ${fmt(p.money)} · 📱${(p.phones||[]).length}</div>`).join("")||"Пока никого"}</div></div>`;
+else b=`<div class="pg"><div class="box"><button class="bt rd" onclick="logout()">Выйти</button></div></div>`;
+const T=[["adm","Настройки","user"],["out","Выход","x"]];
+$("#app").innerHTML=`<div class="hd">Админ-панель</div>`+b;$("#nav").innerHTML=`<div class="nv">${T.map(t=>`<div class="${tab===t[0]?"on":""}" onclick="tab='${t[0]}';adm()"><i>${ic(t[2])}</i>${t[1]}</div>`).join("")}</div>`}
+async function gift(d){const l=$("#al").value.trim().toLowerCase();if(!all.some(p=>p.login===l))return toast("Нет такого игрока");try{await db.collection("gifts").doc(Date.now()+""+ri(1e4)).set({to:l,money:0,phone:null,...d});toast("Выдано: "+l)}catch(e){toast("Ошибка")}}
+function giveM(){const a=parseInt($("#am").value);if(!a)return toast("Введи сумму");gift({money:a})}
+function giveP(){gift({phone:{m:+$("#pm").value,c:+$("#pc").value}})}
+(async()=>{$("#app").innerHTML=`<div class="em">Загрузка…</div>`;
+try{db=await claude.use("db");P=db&&db.collection("players")}catch(e){}
+if(!db){$("#app").innerHTML=`<div class="em"><b>Нужна база данных</b>Открой игру через Claude.</div>`;return}
+const s=sess();if(s&&s.a)return startAdmin();
+if(s&&s.l){try{const d=await P.doc(s.l).get();if(d.exists){me=d.data();return startGame()}}catch(e){}}
+splash()})();
+</script></body></html>
